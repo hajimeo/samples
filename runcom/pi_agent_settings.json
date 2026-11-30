@@ -11,6 +11,12 @@
     "npm:@luminascale/pi-zvec-grep",
     "npm:@rolemodel/pi-omlx",
     "npm:@nilskluewer/pi-atlassian-mcp",
-    "npm:pi-hide-providers"
-  ]
+    "npm:pi-hide-providers",
+    "npm:pi-subagents"
+  ],
+  "subagents": {
+    "defaultProvider": "mirai-local",
+    "defaultModel": "trymirai/Qwen3.5-9B-M",
+    "maxConcurrency": 2
+  }
 }
