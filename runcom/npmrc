@@ -1,7 +1,6 @@
 ;npmrc example
 strict-ssl=false
-email=npmtest@example.com
 ;always-auth=true
-registry=//m5mac:8081/repository/npm-hosted/
+;registry=//m5mac:8081/repository/npm-hosted/
 ; _auth needs to use base64, so for example, admin admin123
 //m5mac:8081/repository/npm-hosted/:_auth=YWRtaW46YWRtaW4xMjM=
