@@ -305,18 +305,8 @@ function nxrmStart() {
         fi
     fi
 
-    # For java options, latter values are used, so appending
-    ulimit -n 65536 # To avoid 'Too many open files'
-    # If Nexus 2, may need to add 'wrapper.java.additional.4=-XX:-MaxFDLimit' in wrapper.conf
-    local _cmd="INSTALL4J_ADD_VM_PARAMS=\"-XX:-MaxFDLimit ${INSTALL4J_ADD_VM_PARAMS} ${_java_opts}\" ${_nexus_file} ${_mode}"
-    # TODO: should update the nexus.rc file with `app_java_home` for Java 17 or Java 11
-    _java_home "${_nexus_ver}"
-    echo "# Executing: ${_cmd}"
-    [ -n "${_CUSTOM_DNS}" ] && sleep 5
-    local _jdk="$(find . -maxdepth 2 -type d -name jdk 2>/dev/null | sort -V | tail -n1)"
-    eval "${_cmd}"
-    local _rc=$?
-    if ! [ "${_rc}" -eq 0 ] && [ -n "${_jdk}" ]; then
+    if uname | grep -qiw "darwin"; then
+        local _jdk="$(find . -maxdepth 2 -type d -name jdk 2>/dev/null | sort -V | tail -n1)"
         echo "# Checking if ${_jdk} has com.apple.quarantine attribute ..."
         #find ${_jdk%/} -exec ls -ld {} \; 2>/dev/null | grep -E "[x\-]@ " | awk '{printf $9; printf "\n"}' | xargs -I {} xattr -lv {} | grep "com.apple.quarantine"
         local _any_quarantined="$(find "${_jdk%/}" -exec xattr -p com.apple.quarantine {} + 2>/dev/null | head -n 1)"
@@ -326,6 +316,17 @@ function nxrmStart() {
             fi
         fi
     fi
+
+    # For java options, latter values are used, so appending
+    ulimit -n 65536 # To avoid 'Too many open files'
+    # If Nexus 2, may need to add 'wrapper.java.additional.4=-XX:-MaxFDLimit' in wrapper.conf
+    local _cmd="INSTALL4J_ADD_VM_PARAMS=\"-XX:-MaxFDLimit ${INSTALL4J_ADD_VM_PARAMS} ${_java_opts}\" ${_nexus_file} ${_mode}"
+    # TODO: should update the nexus.rc file with `app_java_home` for Java 17 or Java 11
+    _java_home "${_nexus_ver}"
+    echo "# Executing: ${_cmd}"
+    [ -n "${_CUSTOM_DNS}" ] && sleep 5
+    eval "${_cmd}"
+    local _rc=$?
     return ${_rc}
     # ulimit / Too many open files: https://help.sonatype.com/repomanager3/installation/system-requirements#SystemRequirements-MacOSX
 }
