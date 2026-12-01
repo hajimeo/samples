@@ -1423,9 +1423,10 @@ function claude-ticket() {
         _prompt="$(_generatePrompt)"
     fi
     # Replace '%s' with the ticket number can be guessed
-    echo "Running claude-ticket with claude-sonnet-5[1m] and *Low* effort first ..."
+    # How to check models: curl "${ANTHROPIC_BASE_URL%/}/v1/models" -X "x-api-key: ${ANTHROPIC_AUTH_TOKEN}"
+    echo "Running claude-ticket with ${ANTHROPIC_DEFAULT_HAIKU_MODEL} and *High* effort first ..."
     sleep 1
-    claude --model "claude-sonnet-5[1m]" --effort "low" "${_prompt}" || return $?
+    claude --model "${ANTHROPIC_DEFAULT_HAIKU_MODEL}" --effort "high" "${_prompt}" || return $?
 }
 function claude-omlx-ticket() {
     local _prompt="${1}"
