@@ -16,13 +16,13 @@
   ],
   "subagents": {
     "defaultProvider": "mirai-local",
-    "defaultModel": "Qwen3.5-9B-M",
+    "defaultModel": "trymirai/Qwen3.5-9B-M",
     "defaultThinking": "medium",
     "maxThinking": "high",
-    "maxConcurrency": 3,
+    "maxConcurrency": 1,
     "agentOverrides": {
       "scout": {
-        "model": "mirai-local/Qwen3.5-9B-M",
+        "model": "mirai-local/trymirai/Qwen3.5-9B-M",
         "thinking": "low"
       },
       "worker": {
