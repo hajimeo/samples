@@ -1748,15 +1748,15 @@ function startCommonUtils() {
                 ollama list
                 echo "# how to stop 'killall Ollama && pkill ollama'" >&2
             fi
-        elif type mirai &>/dev/null; then
-            # Using port 7777 as zg uses 7999 on my Mac
-            if ! curl -sf -m5 -o/dev/null http://127.0.0.1:7777/v1/models; then
-                local _mirai_model="trymirai/Qwen3.5-9B-M"
-                echo "# Starting mirai uzu with '${_mirai_model}' on 127.0.0.1:7777 ..." >&2; sleep 2
-                /opt/homebrew/bin/mirai server --model ${_mirai_model} --port 7777 &> /tmp/mirai_uzu.log &
-                sleep 2
-                tail -n 20 /tmp/mirai_uzu.log
-            fi
+        #elif type mirai &>/dev/null; then
+        #    # Using port 7777 as zg uses 7999 on my Mac
+        #    if ! curl -sf -m5 -o/dev/null http://127.0.0.1:7777/v1/models; then
+        #        local _mirai_model="trymirai/Qwen3.5-9B-M"
+        #        echo "# Starting mirai uzu with '${_mirai_model}' on 127.0.0.1:7777 ..." >&2; sleep 2
+        #        /opt/homebrew/bin/mirai server --model ${_mirai_model} --port 7777 &> /tmp/mirai_uzu.log &
+        #        sleep 2
+        #        tail -n 20 /tmp/mirai_uzu.log
+        #    fi
         fi
 
         # NOTE: If pandasai or jupyterlab-ai, no webUI required
