@@ -85,7 +85,7 @@ enabled = false
 
 [mcp_servers.atlassian2.env]
 ATLASSIAN_URL = "https://sonatype.atlassian.net"
-cloudId = "https://sonatype.atlassian.net"
+cloudId = "17167617-9b0c-414b-a7e9-7d22a59c9580"
 
 [mcp_servers.computer-use]
 command = "./Codex Computer Use.app/Contents/SharedSupport/SkyComputerUseClient.app/Contents/MacOS/SkyComputerUseClient"

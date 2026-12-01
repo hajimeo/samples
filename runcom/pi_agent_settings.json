@@ -15,14 +15,14 @@
     "npm:pi-subagents"
   ],
   "subagents": {
-    "defaultProvider": "mirai-local",
-    "defaultModel": "trymirai/Qwen3.5-9B-M",
+    "defaultProvider": "omlx",
+    "defaultModel": "Inkling-2-Mini-oQ4e-mtp",
     "defaultThinking": "medium",
     "maxThinking": "high",
-    "maxConcurrency": 1,
+    "maxConcurrency": 3,
     "agentOverrides": {
       "scout": {
-        "model": "mirai-local/trymirai/Qwen3.5-9B-M",
+        "model": "anthropic/claude-haiku-5-5",
         "thinking": "low"
       },
       "worker": {
@@ -30,8 +30,8 @@
         "thinking": "medium"
       },
       "reviewer": {
-        "model": "omlx/Inkling-2-Mini-oQ4e-mtp",
-        "thinking": "high"
+        "model": "anthropic/claude-sonnet-5-5",
+        "thinking": "medium"
       },
       "oracle": {
         "model": "anthropic/claude-sonnet-5-5",
