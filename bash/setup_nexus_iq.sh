@@ -534,6 +534,8 @@ function _gen_comp_ids(){
 #f_api_comp_details "pkg:maven/log4j/log4j@1.2.12?type=jar"
 #f_api_comp_details '{"packageUrl":"pkg:npm/@accordproject/concerto-analysis@3.24.1"}'
 #f_api_comp_details '{"packageUrl":"pkg:pypi/ruff@0.15.5?extension=whl&qualifier=py3-none-macosx_11_0_arm64"}'
+#f_api_comp_details '{"packageUrl":"pkg:pypi/opencv-python-headless@5.1.0.95?extension=whl&qualifier=cp37-abi3-manylinux_2_28_x86_64"}'
+#f_api_comp_details '{"packageUrl":"pkg:pypi/jpype1@1.8.1*"}'
 #f_api_comp_details '{"packageUrl":"pkg:golang/golang.org/x/crypto@v0.54.0"}'
 #f_api_comp_details 'b0e4da108211e81700433e167ced88e6296b1def'
 #f_api_comp_details 'ipaddr.js : 2.3.0' # assuming npm
@@ -553,6 +555,7 @@ function f_api_comp_details() {
 #f_api_comp_versions '{"format":"golang","coordinates":{"name":"github.com/alecthomas/participle"}}'
 #f_api_comp_versions '{"packageUrl":"pkg:npm/%40asyncapi/specs"}'
 #f_api_comp_versions '{"packageUrl":"pkg:conda/harfbuzz"}'
+#f_api_comp_versions '{"packageUrl":"pkg:pypi/jpype1"}'
 function f_api_comp_versions() {
     local __doc__="Call Component Versions API https://help.sonatype.com/iqserver/automating/rest-apis/component-versions-rest-api---v2"
     local _component_identifier_without_ver="$1"
