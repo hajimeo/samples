@@ -2,7 +2,7 @@
   "defaultProvider": "omlx",
   "defaultModel": "Inkling-2-Mini-oQ4e-mtp",
   "defaultThinkingLevel": "medium",
-  "lastChangelogVersion": "1.6.1",
+  "lastChangelogVersion": "1.7.0",
   "theme": "dark",
   "packages": [
     "git:github.com/coctostan/pi-superpowers",
@@ -16,7 +16,34 @@
   ],
   "subagents": {
     "defaultProvider": "mirai-local",
-    "defaultModel": "trymirai/Qwen3.5-9B-M",
-    "maxConcurrency": 2
+    "defaultModel": "Qwen3.5-9B-M",
+    "defaultThinking": "medium",
+    "maxThinking": "high",
+    "maxConcurrency": 3,
+    "agentOverrides": {
+      "scout": {
+        "model": "mirai-local/Qwen3.5-9B-M",
+        "thinking": "low"
+      },
+      "worker": {
+        "model": "omlx/Inkling-2-Mini-oQ4e-mtp",
+        "thinking": "medium"
+      },
+      "reviewer": {
+        "model": "omlx/Inkling-2-Mini-oQ4e-mtp",
+        "thinking": "high"
+      },
+      "oracle": {
+        "model": "anthropic/claude-sonnet-5-5",
+        "thinking": "high"
+      },
+      "architect": {
+        "model": "anthropic/claude-opus-5-5",
+        "thinking": "high"
+      }
+    }
+  },
+  "extensionChangelogVersions": {
+    "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.90.0"
   }
 }
