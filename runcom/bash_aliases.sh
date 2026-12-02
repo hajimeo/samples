@@ -412,7 +412,7 @@ alias kapaWeb='open -na "Google Chrome" --args --user-data-dir=$HOME/.chromep/wo
 # pretending windows chrome on Linux
 #alias winchrome='/opt/google/chrome/chrome --user-data-dir=$HOME/.chromep --proxy-server=socks5://localhost:38081  --user-agent="Mozilla/5.0 (Windows NT 10.0; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/88.0.4324.96 Safari/537.36"'
 
-alias vncm5mac="open vnc://${REMOTE_AI_HOST}"
+alias vncm5mac="open vnc://m5mac"
 
 
 ## Work specific aliases ############################################################################################3
@@ -1148,12 +1148,16 @@ function gDrivePull() {
 
 #_RSYNC_DRY_RUN=Y syncGitReposWithRemotePC
 function syncGitReposWithRemotePC() {
-    local _remote_host="${1:-"${REMOTE_AI_HOST}"}"
+    local _remote_host="${1:-"${REMOTE_MAC}"}"
     local _remote_user="${2:-"${USER}"}"
     local _repo_rel_path="${3:-"IdeaProjects/samples"}"
     local _local_base_dir="${4:-"$HOME"}"
     local _rsync_exclude="${5:-"--exclude .idea --exclude .git --exclude .zvec-grep"}"
     local _dry_run="${6:-"${_RSYNC_DRY_RUN}"}"
+    if [ -z "${_remote_host}" ]; then
+        echo "ERROR: Remote host is not specified. Please provide a remote host or set REMOTE_AI_HOST environment variable." >&2
+        return 1
+    fi
     # Check if the remote is reachable
     if ssh -q -o ConnectTimeout=3 ${_remote_host} exit &>/dev/null; then
         echo "# '${_remote_host}' is reachable. Starting rsync." >&2
@@ -1219,6 +1223,7 @@ function syncGitReposWithRemotePC() {
 function backupC() {
     local _src="${1:-"$HOME/Documents/cases"}"
     local _ext_backup="${2:-"/Volumes/Samsung_T5/hajime/backups"}"
+    local _remote_host="${3:-"${REMOTE_MAC}"}"
     local _find="find"
     type gfind &>/dev/null && _find="gfind"
 
@@ -1292,10 +1297,12 @@ function backupC() {
         deactivate &>/dev/null
     fi
 
-    echo ""
-    echo "#### Synchronising a few Github repositories into '${REMOTE_AI_HOST}' ####" >&2
-    echo ""
-    sync_mac "${REMOTE_AI_HOST}"
+    if [ -n "${_remote_host}" ]; then
+        echo ""
+        echo "#### Synchronising a few Github repositories into '${_remote_host}' ####" >&2
+        echo ""
+        sync_mac "${_remote_host}"
+    fi
 
     cleanMany
 
@@ -1517,18 +1524,27 @@ function sync_nexus_binaries() {
 }
 
 function sync_mac() {
-    local _host="${1:-"${REMOTE_AI_HOST}"}"
+    local _host="${1:-"${REMOTE_MAC}"}"
     local _sync_misc_configs="${2}"
+    if [ -z "${_host}" ]; then
+        echo "ERROR: Remote host is not specified. Please provide a remote host or set REMOTE_MAC environment variable." >&2
+        return 1
+    fi
     syncGitReposWithRemotePC "${_host}" "$USER" "IdeaProjects/samples" "$HOME" #|| return $?
     syncGitReposWithRemotePC "${_host}" "$USER" "IdeaProjects/work" "$HOME"    #|| return $?
 
-    [ "${_host}" != "${REMOTE_AI_HOST}" ] && return 0 # Only syncing ${REMOTE_AI_HOST} for below
+    [ "${_host}" != "${REMOTE_MAC}" ] && return 0 # Only syncing ${REMOTE_MAC} for below
 
     echo "# Syncing ~/.codex/config.toml, ~/.agents/skills and ~/.claude/skills to ${_host} ..." >&2
     rsync -b --suffix=.$(date +%Y%m%d).bak $HOME/.codex/config.toml ${_host}:~/.codex/
     #rsync -b --suffix=.$(date +%Y%m%d).bak $HOME/.claude/settings.json ${_host}:~/.claude/
-    rsync -avz $HOME/.agents/skills/ ${_host}:~/.agents/skills/
-    rsync -avz $HOME/.claude/skills/ ${_host}:~/.claude/skills/
+    rsync -avz --delete $HOME/.agents/skills/ ${_host}:~/.agents/skills/
+    rsync -avz --delete $HOME/.claude/skills/ ${_host}:~/.claude/skills/
+    rsync -avz --delete \
+                --exclude='auth.json' \
+                --exclude='sessions/' \
+                --exclude='cache/' \
+                 $HOME/.pi/agent/ ${_host}:~/.pi/agent/
 
     echo "# Syncing ~/Documents/sonatype to ${_host} ..." >&2
     rsync -avz $HOME/Documents/sonatype/ ${_host}:~/Documents/sonatype/
@@ -1645,34 +1661,41 @@ EOF
     fi
 }
 
+alias mount_samsung='open "smb://${REMOTE_MAC}/Samsung_T5"'
 function startCommonUtils() {
     local __doc__="Not prefer to add many services, so this function is for starting common services"
-    local _with_localai="${1:-"y"}"
-    local _with_mlx="${2:-"n"}"
-    local _with_ollama="${3:-"n"}"
+    local _remote_host="${1:-"${REMOTE_MAC}"}"
+    local _start_extra="${2:-"n"}"
+    local _with_localai="${3:-"y"}"
+    local _with_mlx="${4:-"n"}"
+    local _with_ollama="${5:-"n"}"
 
     # If /Volumes/Samsung_T5 is not mounted, then mount it (using password from keychain)
-    if [ ! -d "/Volumes/Samsung_T5" ]; then
-        echo "# Mounting /Volumes/Samsung_T5 from ${REMOTE_AI_HOST}" >&2
-        timeout 10 open "smb://${REMOTE_AI_HOST}/Samsung_T5"
-    fi
-    if [ ! -d "$HOME/nfsmounts/Samsung_T5/hajime/nexus_executable_cache" ]; then
-        #echo "# Restarting nfsd on ${REMOTE_AI_HOST} and showing exports ..." >&2
-        #timeout 30 ssh -t ${REMOTE_AI_HOST} "sudo nfsd restart && sleep 3 && showmount -e"
-        echo "# Mounting ~/nfsmounts/Samsung_T5 from ${REMOTE_AI_HOST} ..." >&2
-        # Using NFS is because some command line tool such as codex doesn't work with SMB without extra privileges.
-        timeout 60 sudo mount -t nfs -o locallocks ${REMOTE_AI_HOST}:/Volumes/Samsung_T5 $HOME/nfsmounts/Samsung_T5
-        if [ $? -ne 0 ]; then
-            echo "# Failed to mount ~/nfsmounts/Samsung_T5 from ${REMOTE_AI_HOST}" >&2
-            echo " Use: ssh -t ${REMOTE_AI_HOST} \"sudo nfsd restart && sleep 3 && showmount -e\""; sleep 3
+    if [ -n "${_remote_host}" ] && [ ! -d "/Volumes/Samsung_T5" ]; then
+        echo "# Mounting /Volumes/Samsung_T5 from ${_remote_host}" >&2
+        timeout 10 open "smb://${_remote_host}/Samsung_T5"
+
+        if [ ! -d "$HOME/nfsmounts/Samsung_T5/hajime/nexus_executable_cache" ]; then
+            #echo "# Restarting nfsd on ${REMOTE_MAC} and showing exports ..." >&2
+            #timeout 30 ssh -t ${REMOTE_MAC} "sudo nfsd restart && sleep 3 && showmount -e"
+            echo "# Mounting ~/nfsmounts/Samsung_T5 from ${_remote_host} ..." >&2
+            # Using NFS is because some command line tool such as codex doesn't work with SMB without extra privileges.
+            timeout 60 sudo mount -t nfs -o locallocks ${_remote_host}:/Volumes/Samsung_T5 $HOME/nfsmounts/Samsung_T5
+            if [ $? -ne 0 ]; then
+                echo "# Failed to mount ~/nfsmounts/Samsung_T5 from ${_remote_host}" >&2
+                echo " Use: ssh -t ${_remote_host} \"sudo nfsd restart && sleep 3 && showmount -e\""; sleep 3
+            fi
         fi
     fi
 
-    pgStatus start
-    #tabby_start
-    slackS
-    #chrome-work
-    #open -na "Google Chrome"
+    if [[ "${_start_extra}" =~ ^[yY] ]]; then
+        echo "# Starting extra services ..." >&2
+        pgStatus start
+        #tabby_start
+        slackS
+        #chrome-work
+        #open -na "Google Chrome"
+    fi
 
     # This part is not specific to local AI
     #source $HOME/.pyvenv_new/bin/activate || return $?

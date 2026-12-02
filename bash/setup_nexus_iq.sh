@@ -78,7 +78,7 @@ Using previously saved response file and NO interviews:
 : ${_ADMIN_USER:="admin"}
 : ${_ADMIN_PWD:="admin123"}
 : ${_IQ_URL:="http://localhost:8070/"}
-: ${_IQ_TEST_URLS:="http://localhost:8070/ http://${REMOTE_AI_HOST:-"m5mac"}:8070/ http://utm-ubuntu:8070/ https://nxiqha-k8s.${_DOMAIN#.}/"}
+: ${_IQ_TEST_URLS:="http://localhost:8070/ http://${REMOTE_MAC:-"localhost"}:8070/ http://utm-ubuntu:8070/ https://nxiqha-k8s.${_DOMAIN#.}/"}
 : ${_CLM_STAGING:=""}
 _TMP="/tmp" # for downloading/uploading assets
 _DEBUG=false

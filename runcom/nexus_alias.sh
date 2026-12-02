@@ -1357,10 +1357,14 @@ alias zg-query='zg --preview detail'
 function zg-remote-idx-not-in-use() {
     # If you provide an argument, it targets that subfolder. Otherwise, it indexes the main cases folder.
     local path="${1-"."}"
-    local remote_host="${2:-"${REMOTE_AI_HOST}"}"  # Default to m5mac if no second argument is provided
+    local remote_host="${2:-"${REMOTE_MAC}"}"  # Default to m5mac if no second argument is provided
     local log_file="./zg_index.out"
     if [ -z "${path}" ] || [ "${path}" == "." ]; then
         path="$(pwd)"
+    fi
+    if [ -z "${remote_host}" ]; then
+        echo "Error: Remote host is not specified. Please provide a remote host as the second argument or set REMOTE_MAC." >&2
+        return 1
     fi
     echo "Connecting to $remote_host to index '$path' ..." >&2
     # NOTE: if `.zvec-grep` is created from this PC, it contains the lock file of this PC.
