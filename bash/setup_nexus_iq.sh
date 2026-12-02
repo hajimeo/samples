@@ -540,6 +540,7 @@ function _gen_comp_ids(){
 #f_api_comp_details 'b0e4da108211e81700433e167ced88e6296b1def'
 #f_api_comp_details 'ipaddr.js : 2.3.0' # assuming npm
 #f_api_comp_details 'pkg:npm/%40asyncapi/specs@v6.11.2' # assuming npm
+#f_api_comp_details "$(_purl_from_file "boto3-1.44.17-py3-none-any.whl")"
 function f_api_comp_details() {
     local __doc__="Call Component Details API https://help.sonatype.com/en/component-details-rest-api.html"
     local _component_identifier="$1"
@@ -548,6 +549,34 @@ function f_api_comp_details() {
     local _iq_url="$(_get_iq_url "${_IQ_URL%/}")" || return $?
     _log "INFO" "/api/v2/components/details with '{\"components\":[${_comp_id}]}' ..."
     _curl "${_iq_url%/}/api/v2/components/details" -H "Content-Type: application/json" -d '{"components":['${_comp_id}']}' | _sortjson
+}
+
+# E.g. boto3-1.44.17-py3-none-any.whl, jpype1-1.8.1-cp39-cp39-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl
+function _purl_from_file() {
+    local file="$1"
+    local base=""
+    local extension=""
+    case "${file}" in
+        *.whl)
+            base="${file%.whl}"
+            extension="whl"
+            ;;
+        *.tar.gz)
+            base="${file%.tar.gz}"
+            extension="tar.gz"
+            ;;
+        *)
+            return 1
+            ;;
+    esac
+    [[ "${base}" =~ ^([^-/]+)-([^-]+)-?(.*)$ ]] || return 1
+    local _pkg="${BASH_REMATCH[1]}"
+    local _ver="${BASH_REMATCH[2]}"
+    local _qualifier="${BASH_REMATCH[3]}"
+    if [ -n "${_qualifier}" ]; then
+        _qualifier="&qualifier=${_qualifier}"
+    fi
+    echo "pkg:pypi/${_pkg}@${_ver}?extension=${extension}${_qualifier}"
 }
 
 #f_api_comp_versions '{"format":"maven","coordinates":{"artifactId":"tomcat-util","groupId":"tomcat"}}'

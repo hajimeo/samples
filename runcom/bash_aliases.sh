@@ -171,6 +171,7 @@ function pyvTest() {
         echo "Created virtual environment in ${_dir%/}" >&2
     else
         echo "Using existing virtual environment in ${_dir%/}" >&2
+        echo "May want to execute 'python3 -m venv --upgrade ${_dir%/}'" >&2
     fi
     source ${_dir%/}/bin/activate
 }
@@ -183,7 +184,7 @@ alias urldecode='python3 -c "import sys;from urllib import parse; print(parse.un
 # base64 encode/decode (alternatives are coreutils's base64 or openssl base64 -e|-d)
 alias b64encode='python3 -c "import sys, base64; print(base64.b64encode((sys.argv[1] if len(sys.argv) > 1 else sys.stdin.read().strip()).encode(\"utf-8\")).decode())"'
 #alias b64encode='python -c "import sys, base64; print(base64.b64encode(sys.argv[1]))"'
-alias b64decode='python3 -c "import sys, base64; b=(sys.argv[1] if len(sys.argv) > 1 else sys.stdin.read().strip()); b += \"=\" * ((4-len(b)%4)%4); print(base64.b64decode(b).decode())"' # .decode() to remove "b'xxxx"
+alias b64decode='python3 -c "import sys,base64,urllib.parse; b=(sys.argv[1] if len(sys.argv) > 1 else sys.stdin.read().strip()); b=urllib.parse.unquote(b); b += \"=\" * ((4-len(b)%4)%4);print(base64.b64decode(b).decode())"' # .decode() to remove "b'xxxx"
 
 alias htmlencode="python3 -c \"import sys,html;print(html.escape(sys.argv[1] if len(sys.argv) > 1 else sys.stdin.read().strip()))\""
 alias htmldecode="python3 -c \"import sys,html;print(html.unescape(sys.argv[1] if len(sys.argv) > 1 else sys.stdin.read().strip()))\""

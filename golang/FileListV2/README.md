@@ -296,8 +296,14 @@ filelist2 -b "s3://apac-support-bucket/filelist-test/" \
 # Validate copied blobs
 AZURE_STORAGE_CONNECTION_STRING="${AZURE_STORAGE_CONNECTION_STRING_2}" filelist2 -b "az://apac-support-bucket-filelist-test-copied/" -rF ./copied_blobs.tsv
 ```
-
 After review, run the undeleter against another Nexus instance to populate the DB:
+
+If S3 to S3, can be done with AWS command ('mv' or 'cp'):
+```
+aws s3 cp "s3://apac-support-bucket/test2/content/" "s3://apac-support-bucket/test1/content/" --recursive --no-overwrite --dryrun
+# If 'mv' is used, after running it without --dryrun, check it's empty
+aws s3api list-objects-v2 --bucket apac-support-bucket --prefix 'test2/content/' --no-paginate --query '{KeyCount:KeyCount,IsTruncated:IsTruncated}' --output json
+```
 
 ```bash
 bash ./nrm3-undelete-3.83.sh -I -s default -b ./copied_blobs.tsv
