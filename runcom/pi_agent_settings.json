@@ -2,7 +2,7 @@
   "defaultProvider": "omlx",
   "defaultModel": "Inkling-2-Mini-oQ4e-mtp",
   "defaultThinkingLevel": "medium",
-  "lastChangelogVersion": "1.7.0",
+  "lastChangelogVersion": "1.8.0",
   "theme": "dark",
   "packages": [
     "git:github.com/coctostan/pi-superpowers",
@@ -39,7 +39,7 @@
       },
       "architect": {
         "model": "anthropic/claude-opus-5-5",
-        "thinking": "high"
+        "thinking": "medium"
       }
     }
   },

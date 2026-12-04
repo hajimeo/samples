@@ -1,5 +1,5 @@
 {
-  "numStartups": 384,
+  "numStartups": 390,
   "installMethod": "native",
   "autoUpdates": false,
   "hasSeenTasksHint": true,
@@ -7,43 +7,43 @@
     "new-user-warmup": 7,
     "plan-mode-for-complex-tasks": 383,
     "memory-command": 384,
-    "theme-command": 365,
+    "theme-command": 385,
     "status-line": 308,
     "prompt-queue": 9,
     "enter-to-steer-in-relatime": 374,
     "todo-list": 251,
     "ide-upsell-external-terminal": 8,
-    "drag-and-drop-images": 378,
-    "paste-images-mac": 379,
-    "double-esc-code-restore": 380,
-    "continue": 380,
-    "shift-tab": 380,
+    "drag-and-drop-images": 389,
+    "paste-images-mac": 389,
+    "double-esc-code-restore": 390,
+    "continue": 390,
+    "shift-tab": 390,
     "image-paste": 376,
     "custom-agents": 137,
-    "permissions": 378,
-    "rename-conversation": 371,
-    "subagent-fanout-nudge": 383,
-    "loop-command-nudge": 384,
+    "permissions": 389,
+    "rename-conversation": 386,
+    "subagent-fanout-nudge": 386,
+    "loop-command-nudge": 387,
     "color-when-multi-clauding": 379,
     "install-github-app": 45,
     "install-slack-app": 45,
     "c4e-desktop": 45,
     "goal-command-nudge": 46,
     "feedback-command": 46,
-    "git-worktrees": 378,
+    "git-worktrees": 388,
     "agents-view-multiclauding": 112,
-    "colorterm-truecolor": 308,
-    "auto-copy-config-hint": 378,
+    "colorterm-truecolor": 385,
+    "auto-copy-config-hint": 390,
     "dynamic-workflows": 260,
     "agent-flag": 375,
     "c4e-remote-sessions": 91,
-    "workflow-size-prompting-ambient": 375,
+    "workflow-size-prompting-ambient": 387,
     "plugin-disuse-review": 363,
     "custom-commands": 149,
-    "focus-view": 372,
+    "focus-view": 387,
     "desktop-third-party": 379,
     "frontend-design-plugin": 302,
-    "effort-step-keys": 376
+    "effort-step-keys": 386
   },
   "promptQueueUseCount": 153,
   "showExpandedTodos": true,
@@ -4084,7 +4084,7 @@
   "seenNotifications": {},
   "migrationVersion": 15,
   "userID": "f9d7225f5871c0787dd4f70586995523ddcf3ea4156bc62c0822003d14257728",
-  "changelogLastFetched": 1796114757997,
+  "changelogLastFetched": 1796350456905,
   "autoUpdatesProtectedForNative": true,
   "hasCompletedOnboarding": true,
   "lastOnboardingVersion": "2.1.132",
@@ -9177,34 +9177,52 @@
       "hasClaudeMdExternalIncludesApproved": false,
       "hasClaudeMdExternalIncludesWarningShown": false,
       "lastGracefulShutdown": true,
-      "lastVersionBase": "2.1.323",
-      "lastCost": 4.07308775,
-      "lastAPIDuration": 1870833,
-      "lastAPIDurationWithoutRetries": 1870547,
-      "lastToolDuration": 7733,
-      "lastDuration": 3117079,
-      "lastStartTime": 1794553483315,
-      "lastLinesAdded": 194,
+      "lastVersionBase": "2.1.334",
+      "lastCost": 2.082888225,
+      "lastAPIDuration": 259982,
+      "lastAPIDurationWithoutRetries": 259747,
+      "lastToolDuration": 6719,
+      "lastDuration": 2877302,
+      "lastStartTime": 1796281654207,
+      "lastLinesAdded": 0,
       "lastLinesRemoved": 0,
-      "lastTotalInputTokens": 0,
-      "lastTotalOutputTokens": 40525,
-      "lastTotalCacheCreationInputTokens": 201105,
-      "lastTotalCacheReadInputTokens": 3606113,
+      "lastTotalInputTokens": 15735,
+      "lastTotalOutputTokens": 34480,
+      "lastTotalCacheCreationInputTokens": 798487,
+      "lastTotalCacheReadInputTokens": 3284312,
       "lastTotalWebSearchRequests": 0,
-      "lastFpsAverage": 4.48,
-      "lastFpsLow1Pct": 172.72,
+      "lastFpsAverage": 1.22,
+      "lastFpsLow1Pct": 151.52,
       "lastModelUsage": {
-        "Ornith-1.5-9B-MLX-8bit": {
-          "inputTokens": 0,
-          "outputTokens": 40525,
-          "thinkingTokens": 0,
-          "cacheReadInputTokens": 3606113,
-          "cacheCreationInputTokens": 201105,
+        "claude-haiku-5-5": {
+          "inputTokens": 12121,
+          "outputTokens": 17784,
+          "thinkingTokens": 13563,
+          "cacheReadInputTokens": 815270,
+          "cacheCreationInputTokens": 237417,
           "webSearchRequests": 0,
-          "costUSD": 4.07308775
+          "costUSD": 0.195955125
+        },
+        "claude-sonnet-5[1m]": {
+          "inputTokens": 3210,
+          "outputTokens": 165,
+          "thinkingTokens": 0,
+          "cacheReadInputTokens": 631659,
+          "cacheCreationInputTokens": 160649,
+          "webSearchRequests": 0,
+          "costUSD": 0.5360243000000001
+        },
+        "claude-sonnet-5-5": {
+          "inputTokens": 404,
+          "outputTokens": 16531,
+          "thinkingTokens": 6860,
+          "cacheReadInputTokens": 1837383,
+          "cacheCreationInputTokens": 400421,
+          "webSearchRequests": 0,
+          "costUSD": 1.3509088
         }
       },
-      "lastSessionId": "efa68515-9f56-46d6-8c2a-9eae417a0b14"
+      "lastSessionId": "dec1d9f9-cfb4-48ac-8c3c-18c02d94ed86"
     },
     "/Volumes/Samsung_T5/hajime/cases/130673": {
       "allowedTools": [],
@@ -10047,10 +10065,115 @@
       "lastFpsLow1Pct": 236.85,
       "lastModelUsage": {},
       "lastSessionId": "b12edf4c-e343-4ada-8c07-5dd22d361ab4"
+    },
+    "/Volumes/Samsung_T5/hajime/cases/132075": {
+      "allowedTools": [],
+      "mcpContextUris": [],
+      "mcpServers": {},
+      "enabledMcpjsonServers": [],
+      "disabledMcpjsonServers": [],
+      "hasTrustDialogAccepted": false,
+      "hasClaudeMdExternalIncludesApproved": false,
+      "hasClaudeMdExternalIncludesWarningShown": false,
+      "lastGracefulShutdown": true,
+      "lastVersionBase": "2.1.334",
+      "lastCost": 5.9866443500000015,
+      "lastAPIDuration": 552601,
+      "lastAPIDurationWithoutRetries": 551926,
+      "lastToolDuration": 56478,
+      "lastDuration": 12084096,
+      "lastStartTime": 1796173347558,
+      "lastLinesAdded": 0,
+      "lastLinesRemoved": 0,
+      "lastTotalInputTokens": 140812,
+      "lastTotalOutputTokens": 58723,
+      "lastTotalCacheCreationInputTokens": 1754919,
+      "lastTotalCacheReadInputTokens": 10798847,
+      "lastTotalWebSearchRequests": 0,
+      "lastFpsAverage": 0.62,
+      "lastFpsLow1Pct": 300.92,
+      "lastModelUsage": {
+        "claude-haiku-5-5": {
+          "inputTokens": 128441,
+          "outputTokens": 9945,
+          "thinkingTokens": 7127,
+          "cacheReadInputTokens": 75775,
+          "cacheCreationInputTokens": 103088,
+          "webSearchRequests": 0,
+          "costUSD": 0.06015544999999999
+        },
+        "claude-sonnet-5-5": {
+          "inputTokens": 3811,
+          "outputTokens": 48338,
+          "thinkingTokens": 15929,
+          "cacheReadInputTokens": 8602250,
+          "cacheCreationInputTokens": 1395313,
+          "webSearchRequests": 0,
+          "costUSD": 4.8395095
+        },
+        "claude-sonnet-5[1m]": {
+          "inputTokens": 8560,
+          "outputTokens": 440,
+          "thinkingTokens": 0,
+          "cacheReadInputTokens": 2120822,
+          "cacheCreationInputTokens": 256518,
+          "webSearchRequests": 0,
+          "costUSD": 1.0869794000000002
+        }
+      },
+      "lastSessionId": "39ba5a9d-6aea-46b8-8299-89bb6df097d0"
+    },
+    "/Volumes/Samsung_T5/hajime/cases/130689": {
+      "allowedTools": [],
+      "mcpContextUris": [],
+      "mcpServers": {},
+      "enabledMcpjsonServers": [],
+      "disabledMcpjsonServers": [],
+      "hasTrustDialogAccepted": false,
+      "hasClaudeMdExternalIncludesApproved": false,
+      "hasClaudeMdExternalIncludesWarningShown": false,
+      "lastGracefulShutdown": false,
+      "lastVersionBase": "2.1.336",
+      "lastCost": 0.36437959999999997,
+      "lastAPIDuration": 13120,
+      "lastAPIDurationWithoutRetries": 13030,
+      "lastToolDuration": 0,
+      "lastDuration": 156930,
+      "lastStartTime": 1796350526921,
+      "lastLinesAdded": 0,
+      "lastLinesRemoved": 0,
+      "lastTotalInputTokens": 1875,
+      "lastTotalOutputTokens": 362,
+      "lastTotalCacheCreationInputTokens": 71984,
+      "lastTotalCacheReadInputTokens": 0,
+      "lastTotalWebSearchRequests": 0,
+      "lastFpsAverage": 1.17,
+      "lastFpsLow1Pct": 419.39,
+      "lastModelUsage": {
+        "claude-haiku-5-5": {
+          "inputTokens": 1871,
+          "outputTokens": 153,
+          "thinkingTokens": 133,
+          "cacheReadInputTokens": 0,
+          "cacheCreationInputTokens": 0,
+          "webSearchRequests": 0,
+          "costUSD": 0.0002636
+        },
+        "claude-router-616d617a6f6e2d6572676f2d312e30": {
+          "inputTokens": 4,
+          "outputTokens": 209,
+          "thinkingTokens": 0,
+          "cacheReadInputTokens": 0,
+          "cacheCreationInputTokens": 71984,
+          "webSearchRequests": 0,
+          "costUSD": 0.364116
+        }
+      },
+      "lastSessionId": "471232c0-9f46-476c-a008-68c9f924f297"
     }
   },
   "deepLinkTerminal": "iTerm",
-  "lastReleaseNotesSeen": "2.1.333",
+  "lastReleaseNotesSeen": "2.1.336",
   "officialMarketplaceAutoInstallAttempted": true,
   "officialMarketplaceAutoInstalled": true,
   "showSpinnerTree": false,
@@ -10141,8 +10264,8 @@
       "lastUsedAt": 1796120324770
     },
     "nxrm-support-zip-analyze-report": {
-      "usageCount": 19,
-      "lastUsedAt": 1795675872341
+      "usageCount": 21,
+      "lastUsedAt": 1796173456171
     },
     "nxiq-support-zip-analyze-report": {
       "usageCount": 6,
@@ -10170,10 +10293,10 @@
     }
   },
   "cachedExperimentFeatures": [],
-  "closedIssuesLastChecked": 1796114757424,
+  "closedIssuesLastChecked": 1796281654719,
   "tipLifetimeShownCounts": {
     "enter-to-steer-in-relatime": 17,
-    "rename-conversation": 22,
+    "rename-conversation": 23,
     "install-github-app": 1,
     "install-slack-app": 1,
     "c4e-desktop": 1,
@@ -10182,44 +10305,44 @@
     "color-when-multi-clauding": 26,
     "todo-list": 11,
     "image-paste": 17,
-    "continue": 28,
-    "shift-tab": 28,
-    "subagent-fanout-nudge": 61,
+    "continue": 29,
+    "shift-tab": 29,
+    "subagent-fanout-nudge": 62,
     "memory-command": 22,
-    "git-worktrees": 29,
-    "loop-command-nudge": 57,
-    "permissions": 29,
+    "git-worktrees": 30,
+    "loop-command-nudge": 58,
+    "permissions": 30,
     "status-line": 11,
     "plan-mode-for-complex-tasks": 41,
-    "drag-and-drop-images": 28,
+    "drag-and-drop-images": 29,
     "custom-agents": 6,
-    "paste-images-mac": 28,
-    "double-esc-code-restore": 28,
+    "paste-images-mac": 29,
+    "double-esc-code-restore": 29,
     "agents-view-multiclauding": 5,
-    "colorterm-truecolor": 9,
-    "auto-copy-config-hint": 30,
-    "theme-command": 16,
+    "colorterm-truecolor": 10,
+    "auto-copy-config-hint": 31,
+    "theme-command": 17,
     "dynamic-workflows": 30,
     "agent-flag": 16,
     "c4e-remote-sessions": 1,
-    "workflow-size-prompting-ambient": 22,
+    "workflow-size-prompting-ambient": 23,
     "plugin-disuse-review": 7,
     "custom-commands": 3,
-    "focus-view": 10,
+    "focus-view": 11,
     "desktop-third-party": 10,
     "frontend-design-plugin": 1,
-    "effort-step-keys": 2
+    "effort-step-keys": 3
   },
   "pluginUsage": {
     "atlassian@claude-plugins-official": {
-      "usageCount": 195,
-      "lastUsedAt": 1796121062638,
-      "lastUsedNumStartups": 384
+      "usageCount": 208,
+      "lastUsedAt": 1796282040541,
+      "lastUsedNumStartups": 387
     },
     "superpowers@claude-plugins-official": {
-      "usageCount": 391,
-      "lastUsedAt": 1796119196782,
-      "lastUsedNumStartups": 384
+      "usageCount": 397,
+      "lastUsedAt": 1796350705751,
+      "lastUsedNumStartups": 390
     },
     "gopls-lsp@claude-plugins-official": {
       "usageCount": 13,
@@ -10302,7 +10425,7 @@
   "pluginUsageLspGraceAppliedIds": [
     "gopls-lsp@claude-plugins-official"
   ],
-  "lastClawdEntranceVersion": "2.1.333",
+  "lastClawdEntranceVersion": "2.1.336",
   "hasResetAutoModeOptInForDefaultOffer": true,
   "fullscreenUpsellSeenCount": 3,
   "mcpServers": {
@@ -10323,15 +10446,15 @@
     },
     "permissions": {
       "tipId": "permissions",
-      "numStartups": 378
+      "numStartups": 389
     },
     "config": {
       "tipId": "workflow-size-prompting-ambient",
-      "numStartups": 375
+      "numStartups": 387
     },
     "focus": {
       "tipId": "focus-view",
-      "numStartups": 372
+      "numStartups": 387
     },
     "statusline": {
       "tipId": "status-line",
@@ -10346,5 +10469,11 @@
     "atlassian"
   ],
   "hasSeenAutoDefaultNudge": true,
-  "cachedFeatureFlagsAt": 1796162311018
+  "cachedFeatureFlagsAt": 1796162311018,
+  "lowerAutoWindowAskedOf": [
+    "f9d7225f5871c0787dd4f70586995523ddcf3ea4156bc62c0822003d14257728"
+  ],
+  "lowerAutoWindowToldTo": [
+    "f9d7225f5871c0787dd4f70586995523ddcf3ea4156bc62c0822003d14257728"
+  ]
 }
