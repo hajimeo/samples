@@ -1427,7 +1427,7 @@ function claude-ticket() {
         _prompt="$(_generatePrompt)"
     fi
     # Replace '%s' with the ticket number can be guessed
-    # How to check models: curl "${ANTHROPIC_BASE_URL%/}/v1/models" -X "x-api-key: ${ANTHROPIC_AUTH_TOKEN}"
+    # How to check models: curl -sf "${ANTHROPIC_BASE_URL%/}/v1/models" -H "Authorization: Bearer ${ANTHROPIC_AUTH_TOKEN}"
     echo "Running claude-ticket with ${ANTHROPIC_DEFAULT_HAIKU_MODEL} and *High* effort first ..."
     sleep 1
     claude --model "${ANTHROPIC_DEFAULT_HAIKU_MODEL}" --effort "high" "${_prompt}" || return $?

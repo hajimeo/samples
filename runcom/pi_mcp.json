@@ -20,7 +20,19 @@
         "ignore",
         "/Users/hosako/IdeaProjects/work/demo-mcp/zvec-grep/zg-query.py",
         "/Users/hosako/Documents/sonatype"
-      ]
+      ],
+      "enabled": false
+    },
+    "zvec_grep": {
+      "type": "stdio",
+      "command": "zg",
+      "args": [
+        "--server",
+        "--stdio"
+      ],
+      "timeout": 600,
+      "exposure": "direct",
+      "description": "Workspace semantic search and exact text lookup. Managed by zg install."
     }
   }
 }

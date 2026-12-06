@@ -1,0 +1,20 @@
+{
+  "permission": {
+    "*": "allow",
+    "path": {
+      "*": "allow",
+      "*.env": "deny",
+      "*.env.*": "deny",
+      "*.env.example": "allow"
+    },
+    "bash": {
+      "rm -rf *": "deny",
+      "curl *": "ask",
+      "wget *": "ask",
+      "python *": "ask",
+      "python3 *": "ask",
+      "sudo *": "ask"
+    },
+    "external_directory": "ask"
+  }
+}

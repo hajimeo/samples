@@ -12,8 +12,12 @@
     "npm:@rolemodel/pi-omlx",
     "npm:@nilskluewer/pi-atlassian-mcp",
     "npm:pi-hide-providers",
-    "npm:pi-subagents"
+    "npm:pi-subagents",
+    "npm:@gotgenes/pi-permission-system"
   ],
+  "compaction": {
+    "reserveTokens": 24576
+  },
   "subagents": {
     "defaultProvider": "omlx",
     "defaultModel": "Inkling-2-Mini-oQ4e-mtp",
@@ -44,6 +48,7 @@
     }
   },
   "extensionChangelogVersions": {
-    "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.90.0"
+    "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.90.0",
+    "{\"source\":\"npm:@gotgenes/pi-permission-system\",\"scope\":\"user\"}": "46.1.1"
   }
 }

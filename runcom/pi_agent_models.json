@@ -7,7 +7,15 @@
       "baseUrl": "http://169.254.20.20:8000/v1",
       "api": "openai-completions",
       "apiKey": "admin123",
-      "autoDiscover": true
+      "autoDiscover": true,
+      "models": [
+        {
+          "id": "Qwen4-35B-A3B-oQ4e-mtp",
+          "name": "Qwen4 35B-A3B (oMLX 160K)",
+          "contextWindow": 163840,
+          "maxTokens": 32768
+        }
+      ]
     },
     "mirai": {
       "baseUrl": "http://169.254.20.20:7999",
