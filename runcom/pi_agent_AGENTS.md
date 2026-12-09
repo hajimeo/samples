@@ -22,7 +22,7 @@ You have access to the `subagent` tool. The goal of this setup is to **investiga
 * Instruct `scout` to return **concise, bulleted findings with exact file paths, line numbers, and timestamps**—never raw file or log dumps. Ask for the first occurrence, frequency, and surrounding context of each error, plus stack traces trimmed to the relevant frames.
 * `scout` gathers facts; it should not be asked to conclude root cause.
 
-### `worker` (Local M5 — Inkling Mini 27B, capable & free)
+### `worker` (Local M5 — Qwen4-35B-A3B-4bit, capable & free)
 * Use for **active investigation tasks** once `scout` has gathered the context:
   * Writing and running minimal reproduction scripts or test cases.
   * Writing probes (extra logging, queries, scripts) to confirm or refute a hypothesis.

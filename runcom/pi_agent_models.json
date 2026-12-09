@@ -10,7 +10,7 @@
       "autoDiscover": true,
       "models": [
         {
-          "id": "Qwen4-35B-A3B-oQ4e-mtp",
+          "id": "Qwen4-35B-A3B-4bit",
           "name": "Qwen4 35B-A3B (oMLX 160K)",
           "contextWindow": 163840,
           "maxTokens": 32768

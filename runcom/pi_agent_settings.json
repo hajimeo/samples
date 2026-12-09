@@ -1,6 +1,6 @@
 {
   "defaultProvider": "omlx",
-  "defaultModel": "Inkling-2-Mini-oQ4e-mtp",
+  "defaultModel": "Qwen4-35B-A3B-4bit",
   "defaultThinkingLevel": "medium",
   "lastChangelogVersion": "1.8.0",
   "theme": "dark",
@@ -13,14 +13,15 @@
     "npm:@nilskluewer/pi-atlassian-mcp",
     "npm:pi-hide-providers",
     "npm:pi-subagents",
-    "npm:@gotgenes/pi-permission-system"
+    "npm:@gotgenes/pi-permission-system",
+    "../../IdeaProjects/sonatype-ai-marketplace/plugins/observe"
   ],
   "compaction": {
     "reserveTokens": 24576
   },
   "subagents": {
     "defaultProvider": "omlx",
-    "defaultModel": "Inkling-2-Mini-oQ4e-mtp",
+    "defaultModel": "Qwen4-35B-A3B-4bit",
     "defaultThinking": "medium",
     "maxThinking": "high",
     "maxConcurrency": 3,
@@ -30,7 +31,7 @@
         "thinking": "low"
       },
       "worker": {
-        "model": "omlx/Inkling-2-Mini-oQ4e-mtp",
+        "model": "omlx/Qwen4-35B-A3B-4bit",
         "thinking": "medium"
       },
       "reviewer": {
