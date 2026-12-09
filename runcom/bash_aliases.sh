@@ -87,19 +87,20 @@ alias chatgpt='open -a ChatGPT'
 alias gpt='open -a ChatGPT .'
 function pdf2md() {
     local _pdf="${1}"
-    local _md="${2:-"${_pdf%.*}.md"}"
+    local _md="${2}"
     local _force="${3:-"${PDF2MD_FORCE:-""}"}"
+    local _keep_image="${4:-"${PDF2MD_KEEP_IMAGE:-"off"}"}"    # "on" or "off"
     # if _pdf is empty, search all pdf files in current directory and convert to md
     if [ -d "${_pdf}" ]; then
-        for f in "${_pdf}"/*.pdf; do
-            local _temp_md="${f%.*}.md"
-            if [ -s "${_temp_md}" ]; then
-                echo "File ${_temp_md} already exists, skipping ${f}" >&2
-                continue
-            fi
-            pdf2md "$f" "${_temp_md}" "${_force}" || echo "Failed to convert ${f}" >&2
+        # not using iname as only .pdf is supported currently
+        find "${_pdf%/}" -type f -name "*.pdf" | while read -r f; do
+            pdf2md "$f" "${_md}" "${_force}" "${_keep_image}" || echo "Failed to convert ${f}" >&2
         done
         return $?
+    fi
+
+    if [ -z "${_md}" ]; then
+        _md="${_pdf%.pdf}.md"
     fi
 
     #pdftotext -layout "${_pdf}" - | pandoc -f plain -t markdown -o "${_md}"
@@ -107,7 +108,8 @@ function pdf2md() {
         echo "File ${_md} already exists, skipping ${_pdf}" >&2
         return 0
     fi
-    lit parse "${_pdf}" --no-ocr -o "${_md}"
+    # brew is 1.5.1 as of today, so npm install -g @llamaindex/liteparse
+    lit parse "${_pdf}" --format markdown --image-mode "${_keep_image:-"off"}" --no-ocr -o "${_md}"
     echo "Converted ${_pdf} to ${_md}" >&2
 }
 
@@ -225,6 +227,7 @@ alias startWeb='python3 -m http.server' # specify port (default:8000) if python2
 
 ## Java / jar related ####################################################################################
 # https://www.metabase.com/start/oss/jar
+alias kill_all_sonatype='jps | grep -E "(sonatype-nexus-repository|insight-brain-service)" | cut -d" " -f1 | xargs -t kill'
 alias mb='${JAVA_HOME_21%/}/bin/java --add-opens java.base/java.nio=ALL-UNNAMED -jar $HOME/Apps/metabase.jar' # port is 3000
 alias vnc='java -Xmx2g -jar $HOME/Apps/tightvnc-jviewer.jar &>/tmp/vnc-java-viewer.out &'
 #alias vnc='java -jar $HOME/Applications/VncViewer-1.9.0.jar &>/tmp/vnc-java-viewer.out &'
@@ -1145,6 +1148,18 @@ function gDrivePull() {
         echo "ERROR: rclone failed. Check /tmp/gDrivePull_rclone.out for details (or 'rclone config reconnect hajime-drive:')" >&2
         return 1
     fi
+    echo "INFO: Removing data:image from gDocs Markdown files..." >&2
+    python3 -c '
+import glob, re
+for path in glob.glob("'${gd_backup_dir%/}'/gdocs_stared/**/*.md", recursive=True):
+    with open(path, "r", encoding="utf-8", errors="ignore") as f:
+        text = f.read()
+    cleaned = re.sub(r"!\[([^\]]*)\]\(data:image/[^)]+\)", r"[Image: \1]", text)
+    cleaned = re.sub(r"^\[[^\]]+\]:\s*<?data:image/[^\s>]+>?\s*$", "", cleaned, flags=re.MULTILINE)
+    if len(cleaned) != len(text):
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(cleaned)
+'
 }
 
 #_RSYNC_DRY_RUN=Y syncGitReposWithRemotePC
@@ -1154,7 +1169,8 @@ function syncGitReposWithRemotePC() {
     local _repo_rel_path="${3:-"IdeaProjects/samples"}"
     local _local_base_dir="${4:-"$HOME"}"
     local _rsync_exclude="${5:-"--exclude .idea --exclude .git --exclude .zvec-grep"}"
-    local _dry_run="${6:-"${_RSYNC_DRY_RUN}"}"
+    local _no_git_pull="${6:-"${_NO_GIT_PULL}"}"
+    local _dry_run="${7:-"${_RSYNC_DRY_RUN}"}"
     if [ -z "${_remote_host}" ]; then
         echo "ERROR: Remote host is not specified. Please provide a remote host or set REMOTE_AI_HOST environment variable." >&2
         return 1
@@ -1209,14 +1225,28 @@ function syncGitReposWithRemotePC() {
 
     echo "" >&2
     echo "# Rsync ${_local_repo_path%/}/ ${_remote_user_host}:${_remote_repo_path%/}/ ${_rsync_exclude} ${_dry_run}" >&2
+    local _delete="--delete"
+    if [[ "${_no_git_pull}" =~ ^[yY] ]]; then
+        _delete=""
+        echo "# WARN: Just in case, not using --delete because no git pull." >&2
+    else
+        # Execute git fetch and git pull against _local_repo_path.
+        if [ -d "${_local_repo_path%/}/.git" ]; then
+            echo "# Executing git fetch and git pull in ${_local_repo_path%/}" >&2
+            git -C ${_local_repo_path%/} fetch --all && git -C ${_local_repo_path%/} pull || return $?
+        else
+            echo "# ERROR: Cannot pull as ${_local_repo_path%/} is not a git repository." >&2
+            return 1
+        fi
+    fi
     # may need to add more --exclude
-    eval "rsync -Pzau --delete --modify-window=1 ${_rsync_exclude} ${_local_repo_path%/}/ ${_remote_user_host}:${_remote_repo_path%/}/ ${_dry_run}"
+    eval "rsync -Pzau ${_delete} --modify-window=1 ${_rsync_exclude} ${_local_repo_path%/}/ ${_remote_user_host}:${_remote_repo_path%/}/ ${_dry_run}"
     echo "" >&2
     if [ -z "${_dry_run}" ]; then
         # As the below may output misleading information, not running if dry run
         local _backup_dir="/tmp/$(basename ${_local_repo_path%/})_$(date +%Y%m%d%H%M%S)"
         echo "# Rsync ${_remote_user_host}:${_remote_repo_path%/}/ ${_local_repo_path%/}/ ${_rsync_exclude} --backup-dir=${_backup_dir} ${_dry_run}" >&2
-        eval "rsync --contimeout=20 -Pzau --delete --backup --backup-dir=${_backup_dir} --modify-window=1 ${_rsync_exclude}" ${_remote_user_host}:${_remote_repo_path%/}/ ${_local_repo_path%/}/ ${_dry_run}
+        eval "rsync --contimeout=20 -Pzau ${_delete} --backup --backup-dir=${_backup_dir} --modify-window=1 ${_rsync_exclude}" ${_remote_user_host}:${_remote_repo_path%/}/ ${_local_repo_path%/}/ ${_dry_run}
     fi
 }
 
@@ -1689,9 +1719,9 @@ function startCommonUtils() {
         fi
     fi
 
+    pgStatus start
     if [[ "${_start_extra}" =~ ^[yY] ]]; then
         echo "# Starting extra services ..." >&2
-        pgStatus start
         #tabby_start
         slackS
         #chrome-work
@@ -1716,11 +1746,9 @@ function startCommonUtils() {
         tail /tmp/sync_mac.log
     fi
 
-    # zvac-grep is currently not in use
-    if type /opt/homebrew/bin/zg &>/dev/null; then
-        #! /opt/homebrew/bin/zg --server status | grep -q -w 'ready'; then
-        #echo "# Starting zvac-grep MCP on $(hostname) because it is not running" >&2; sleep 2
-        /opt/homebrew/bin/zg --server off   #on
+    if type /opt/homebrew/bin/zg &>/dev/null && ! /opt/homebrew/bin/zg --server status | grep -q -w -i 'ready'; then
+        echo "# Starting zvac-grep MCP on $(hostname) ..." >&2; sleep 2
+        /opt/homebrew/bin/zg --server on
     fi
     # Currently not starting ollama by default
     if [[ "${_with_localai}" =~ ^[yY] ]]; then
@@ -1790,12 +1818,46 @@ function startCommonUtils() {
         #fi
     fi
 
+    local _sage_docs_sync_pid=""
+    export DEST_DIR="$HOME/Documents/sonatype/pdf_latest_docs"
+    if [ -s $HOME/IdeaProjects/work/bash/sage_docs_sync.sh ]; then
+        echo "# Starting sage_docs_sync.sh in background ..." >&2; sleep 2
+        bash $HOME/IdeaProjects/work/bash/sage_docs_sync.sh &>/tmp/sage_docs_sync.log &
+        _sage_docs_sync_pid=$!
+        sleep 1
+    fi
 
+    local _should_updage_zg="n"
     if type gDrivePull &>/dev/null; then
         echo "# Starting gDrivePull" >&2
         local gd_backup_dir="$HOME/Documents/sonatype"
-        gDrivePull "$gd_backup_dir" || sleep 5
+        if gDrivePull "$gd_backup_dir"; then
+            echo "# gDrivePull completed successfully." >&2
+            _should_updage_zg="y"
+        else
+            echo "# gDrivePull failed. Skipping zg indexing." >&2
+        fi
+    fi
 
+    if [ -n "${_sage_docs_sync_pid}" ]; then
+        if ps -p "${_sage_docs_sync_pid}" > /dev/null 2>&1; then
+            echo "# sage_docs_sync.sh is still running with PID ${_sage_docs_sync_pid}. Waiting for it to complete..." >&2
+            wait "${_sage_docs_sync_pid}"
+        fi
+        echo "# sage_docs_sync.sh has already completed." >&2
+        tail /tmp/sage_docs_sync.log
+
+        if type pdf2md &>/dev/null; then
+            find ${DEST_DIR%/} -type f -name '*.pdf' -newer ${DEST_DIR%/}/.last_sync_start | while read -r _pdf; do
+                echo "INFO: Converting ${_pdf} to Markdown..." >&2
+                pdf2md "${_pdf}" "" "Y" || echo "WARNING: Failed to convert ${_pdf} to Markdown." >&2
+            done
+        else
+            echo "WARNING: pdf2md not found. Skipping PDF to Markdown conversion." >&2
+        fi
+    fi
+
+    if [[ "${_should_updage_zg}" =~ ^[yY] ]] && [ -d "${gd_backup_dir}" ]; then
         if type zg &>/dev/null; then
             cd "${gd_backup_dir}" || return $?
             # Somehow -T pdf does not work.
