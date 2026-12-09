@@ -33,6 +33,18 @@
       "timeout": 600,
       "exposure": "direct",
       "description": "Workspace semantic search and exact text lookup. Managed by zg install."
+    },
+    "local-rag": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-local-rag"
+      ],
+      "env": {
+        "BASE_DIR": "/Users/hosako/Documents/sonatype",
+        "DB_PATH": "/Users/hosako/Documents/sonatype/.lancedb",
+        "IGNORE_PATHS": "[\"AGENTS.md\", \"**/*.pdf\", \".lancedb/**\"]"
+      }
     }
   }
 }
