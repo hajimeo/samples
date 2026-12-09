@@ -880,9 +880,11 @@ function f_setup_huggingface() {
     if ! _is_repo_available "${_prefix}-proxy"; then
         _apiS '{"action":"coreui_Repository","method":"create","data":[{"attributes":{"proxy":{"remoteUrl":"https://huggingface.co/","contentMaxAge":-1,"metadataMaxAge":1440},"httpclient":{"blocked":false,"autoBlock":true,"connection":{"useTrustStore":false}},"storage":{"blobStoreName":"'${_bs_name}'","strictContentTypeValidation":true'${_extra_sto_opt}'},"negativeCache":{"enabled":true,"timeToLive":1440},"cleanup":{"policyName":[]}},"name":"'${_prefix}'-proxy","format":"","type":"","url":"","online":true,"routingRuleId":"","authEnabled":false,"httpRequestSettings":false,"recipe":"huggingface-proxy"}],"type":"rpc"}' || return $?
     fi
-    # TODO: add some data for xxxx-proxy. but usually huggingface assets are large.
-    #f_get_asset "${_prefix}-proxy" "unsloth/Mistral-Small-3.2-24B-Instruct-2506-GGUF/resolve/b750ec2299225e492f1bd27cab88a0a595fa848f/Mistral-Small-3.2-24B-Instruct-2506-Q4_0.gguf"
-    echo "To test: curl -I -u ${_ADMIN_USER} ${_NEXUS_URL%/}/repository/${_prefix}-proxy/unsloth/Mistral-Small-3.2-24B-Instruct-2506-GGUF/resolve/b750ec2299225e492f1bd27cab88a0a595fa848f/Mistral-Small-3.2-24B-Instruct-2506-Q4_0.gguf"
+    # add some data for xxxx-proxy. but usually huggingface assets are large.
+    # Another example: https://huggingface.co/prajjwal1/bert-tiny/tree/main
+    f_get_asset "${_prefix}-proxy" "rednote-hilab/dots.ocr/resolve/c0111ce6bc07803dbc267932ffef0ae3a51dc951/README.md"
+    #f_get_asset "${_prefix}-proxy" "julien-c/EsperBERTo-small/resolve/main/pytorch_model.bin" # 320MB
+    echo "To test large download: curl -I -u ${_ADMIN_USER} ${_NEXUS_URL%/}/repository/${_prefix}-proxy/unsloth/Mistral-Small-3.2-24B-Instruct-2506-GGUF/resolve/b750ec2299225e492f1bd27cab88a0a595fa848f/Mistral-Small-3.2-24B-Instruct-2506-Q4_0.gguf"
 }
 
 function f_setup_yum() {
