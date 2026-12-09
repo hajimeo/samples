@@ -1,4 +1,5 @@
 {
+  "permissionReviewLog": true,
   "permission": {
     "*": "allow",
     "subagent": "allow",
@@ -23,13 +24,17 @@
       "/var/folders/*": "allow",
       "/Users/hosako/.agents/*": "allow",
       "/Users/hosako/.pi/agent/*": "allow",
-      "/Users/hosako/IdeaProjects": "allow",
+      "/Users/hosako/IdeaProjects/samples/*": "allow",
+      "/Users/hosako/IdeaProjects/work/*": "allow",
       "/Users/hosako/IdeaProjects/nexus-internal/*": "allow",
       "/Users/hosako/IdeaProjects/insight-brain/*": "allow",
       "/Users/hosako/Documents/sonatype/*": "allow",
       "/Users/hosako/Documents/cases/*": "allow",
       "/Users/hosako/Documents/cases_local/*": "allow",
       "/Volumes/Samsung_T5/hajime/cases/*": "allow",
+      "/Users/hosako/nfsmounts/Samsung_T5/*": "allow",
+      "/Users/hosako/nfsmounts/Samsung_T5/hajime/cases/*": "allow",
+      "/System/Volumes/Data/Users/hosako/nfsmounts/Samsung_T5/hajime/cases/*": "allow",
       "/Users/hosako/.m2/repository/*": "allow"
     }
   }

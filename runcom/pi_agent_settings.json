@@ -14,7 +14,7 @@
     "npm:pi-hide-providers",
     "npm:pi-subagents",
     "npm:@gotgenes/pi-permission-system",
-    "../../IdeaProjects/sonatype-ai-marketplace/plugins/observe"
+    "/Users/hosako/IdeaProjects/sonatype-ai-marketplace/plugins/observe"
   ],
   "compaction": {
     "reserveTokens": 24576
@@ -50,6 +50,6 @@
   },
   "extensionChangelogVersions": {
     "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.90.0",
-    "{\"source\":\"npm:@gotgenes/pi-permission-system\",\"scope\":\"user\"}": "46.1.1"
+    "{\"source\":\"npm:@gotgenes/pi-permission-system\",\"scope\":\"user\"}": "47.0.0"
   }
 }

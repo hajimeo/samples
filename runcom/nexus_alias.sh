@@ -1461,8 +1461,12 @@ function codex-ticket() {
 function ai_cli() {
     # Ask plan first so that the session can be cleared then read the RESPONSE.md
     local _prompt="${1}"
+    local _ticketNo="${2}"
+    if [ -z "${_ticketNo}" ]; then
+        _ticketNo="$(guessTicketNo)"
+    fi
     if [ -z "${_prompt}" ]; then
-        _prompt="$(_generatePrompt) Utilise \"subagents\" when the actual investigation is needed. If you are not sure, ask for a plan first."
+        _prompt="$(_generatePrompt "${_ticketNo}") Utilise \"subagents\" when the actual investigation is needed. If you are not sure, ask for a plan first."
     fi
     local _local_model="${3:-"${LOCAL_AI_MODEL}"}"
     local _ai_provider="${4:-"${LOCAL_AI_PROVIDER}"}"   # mirai or mirai-local
@@ -1476,7 +1480,7 @@ function ai_cli() {
             if [ -n "${_ai_provider}" ]; then
                 _local_model="${_ai_provider%/}/${_local_model}"
             fi
-            _ai_cmd="${_ai_cmd} --model ${_local_model}"
+            _ai_cmd="${_ai_cmd} --name ${_ticketNo} --model ${_local_model}"
         fi
 
         # Wondered the below may increase the context usage?
