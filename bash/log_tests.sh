@@ -672,8 +672,8 @@ function t_pg_config() {
     else
         _level="WARN"
     fi
-    if ! _test_template "$(rg -i "^\s*['\"]?synchronous_standby_names:\s?\S+" ${_pg_cfg})" "WARN" "Synchronous replication might be used. Check synchronous_standby_names in \"${_pg_cfg}\". Make sure \"synchronous_commit: local\"" "If '*', it waits at least one standby is acknowledged \"SELECT client_addr, application_name, state, sync_state FROM pg_stat_replication;\""; then
-        _code "$(rg -i "^\s*['\"]?synchronous_commit:\s?\S+" ${_pg_cfg})" "" ""
+    if rg -q -i "^\s*['\"]?synchronous_standby_names:\s?\S+" ${_pg_cfg} && ! rg -q -i "^\s*['\"]?synchronous_commit:\s?local" ${_pg_cfg}; then
+        _test_template "$(rg -i "^\s*['\"]?synchronous_" ${_pg_cfg})" "WARN" "Synchronous replication might be used. Check synchronous_standby_names in \"${_pg_cfg}\". Make sure \"synchronous_commit: local\"" "If '*', it waits at least one standby is acknowledged \"SELECT client_addr, application_name, state, sync_state FROM pg_stat_replication;\""
     fi
 
     _test_template "$(rg --no-filename -i "^\s*['\"]?(max_connections|effective_cache_size|shared_buffers|work_mem|maintenance_work_mem|synchronous_standby_names|block_size|random_page_cost|statement_timeout)\b" ${_pg_cfg})" "${_level}" "Please review DB configs" "https://help.sonatype.com/en/advanced-database-memory-tuning.html"
