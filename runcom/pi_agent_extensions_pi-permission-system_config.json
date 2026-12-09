@@ -1,6 +1,7 @@
 {
   "permission": {
     "*": "allow",
+    "subagent": "allow",
     "path": {
       "*": "allow",
       "*.env": "deny",
@@ -8,6 +9,7 @@
       "*.env.example": "allow"
     },
     "bash": {
+      "gh api *": "allow",
       "rm -rf *": "deny",
       "curl *": "ask",
       "wget *": "ask",
@@ -15,6 +17,20 @@
       "python3 *": "ask",
       "sudo *": "ask"
     },
-    "external_directory": "ask"
+    "external_directory": {
+      "*": "ask",
+      "/tmp/*": "allow",
+      "/var/folders/*": "allow",
+      "/Users/hosako/.agents/*": "allow",
+      "/Users/hosako/.pi/agent/*": "allow",
+      "/Users/hosako/IdeaProjects": "allow",
+      "/Users/hosako/IdeaProjects/nexus-internal/*": "allow",
+      "/Users/hosako/IdeaProjects/insight-brain/*": "allow",
+      "/Users/hosako/Documents/sonatype/*": "allow",
+      "/Users/hosako/Documents/cases/*": "allow",
+      "/Users/hosako/Documents/cases_local/*": "allow",
+      "/Volumes/Samsung_T5/hajime/cases/*": "allow",
+      "/Users/hosako/.m2/repository/*": "allow"
+    }
   }
 }
