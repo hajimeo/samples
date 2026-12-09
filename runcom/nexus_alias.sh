@@ -1346,7 +1346,7 @@ function _generatePrompt() {
         _ticket_json_file="./${_ticketNo}.json"
     fi
     local _response_md_file="./RESPONSE.md"
-    echo "If exist, read the ticket journal ${_ticket_json_file} (or .pdf) and the previous investigate result ${_response_md_file}, then report your understanding of the current issue including the date/time of the issue and how you investigate (No actual investigation yet)"
+    echo "If exist, read the ticket journal ${_ticket_json_file} (or .pdf) and the previous investigate result ${_response_md_file}, then report your understanding of the current issue including the date/time of the issue and how you investigate. **No actual investigation yet**."
 }
 
 ## zg related
@@ -1462,7 +1462,7 @@ function ai_cli() {
     # Ask plan first so that the session can be cleared then read the RESPONSE.md
     local _prompt="${1}"
     if [ -z "${_prompt}" ]; then
-        _prompt="$(_generatePrompt)"
+        _prompt="$(_generatePrompt) Utilise \"subagents\" when the actual investigation is needed. If you are not sure, ask for a plan first."
     fi
     local _local_model="${3:-"${LOCAL_AI_MODEL}"}"
     local _ai_provider="${4:-"${LOCAL_AI_PROVIDER}"}"   # mirai or mirai-local
