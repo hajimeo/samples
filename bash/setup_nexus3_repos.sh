@@ -1305,8 +1305,8 @@ function f_setup_cocoapods() {
         _apiS '{"action":"coreui_Repository","method":"create","data":[{"attributes":{"proxy":{"remoteUrl":"https://cdn.cocoapods.org/","contentMaxAge":1440,"metadataMaxAge":1440},"httpclient":{"blocked":false,"autoBlock":true,"connection":{"useTrustStore":false}},"storage":{"blobStoreName":"'${_bs_name}'","strictContentTypeValidation":true'${_extra_sto_opt}'},"negativeCache":{"enabled":true,"timeToLive":1440},"cleanup":{"policyName":[]}},"name":"'${_prefix}'-proxy","format":"","type":"","url":"","online":true,"routingRuleId":"","authEnabled":false,"httpRequestSettings":false,"recipe":"cocoapods-proxy"}],"type":"rpc"}' || return $?
     fi
     # add some data for xxxx-proxy
-    local _name="SDWebImage"
-    local _ver="5.9.3"
+    local _name="SDWebImage" #SwiftyJSON
+    local _ver="5.9.3"       #5.0.2
     local _podspec_path="$(python -c "import hashlib
 n=\"${_name}\";v=\"${_ver}\"
 md5=hashlib.md5()
