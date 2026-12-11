@@ -15,11 +15,6 @@ statefulset:
   name: nxrm-statefulset
   serviceName: nxrm-statefulset-service
   replicaCount: 1
-  hostAliases:
-   - ip: 192.168.4.141
-     hostnames:
-     - nxiqha-k8s.standalone.localdomain
-     - nxiqha-admin-k8s.standalone.localdomain
   clustered: true
   additionalVolumeMounts:
     - name: nexus-deploy-volume
@@ -71,7 +66,7 @@ statefulset:
     pullPolicy: Always
     terminationGracePeriod: 120
     env:
-      nexusDBName: nxrm3helmha
+      nexusDBName: 'nxrm3helmha'
       nexusDBPort: 5432
       install4jAddVmParams: '-Xms2g -Xmx2g -Dcom.redhat.fips=false -Dnexus.datastore.nexus.maximumPoolSize=10 -Dnexus.datastore.nexus.advanced=maxLifetime=30000'
       jdbcUrlParams: ?targetServerType=primary # Must start with a '?' e.g. '?foo=bar&baz=foo'
@@ -87,7 +82,7 @@ pvc:
   volumeClaimTemplate:
     enabled: true
 storageClass:
-  enabled: false      # This is intentional
+  enabled: false      # 'true' will create a new storage class and causes already exists error
   name: nfs-client
 
 service:  #Nexus Repo NodePort Service
@@ -109,7 +104,7 @@ secret:
     userAlias: nxrm-db-user-alias
     password: 'nxrm3ha'
     passwordAlias: nxrm-db-password-alias
-    host: '192.168.4.141'
+    host: 'host.docker.internal'
     hostAlias: nxrm-db-host-alias
   nexusAdmin:
     name: 'nexusAdminPassword'
