@@ -32,7 +32,7 @@ fi
 
 # zvac-grep (not using at this moment)
 if type /opt/homebrew/bin/zg &>/dev/null; then
-    # && /opt/homebrew/bin/zg server status | grep -q -w 'ready'
+    # && /opt/homebrew/bin/zg --server status | grep -q -w 'ready'
     echo "# *Stopping* zvac-grep on $(hostname) ..." >&2; sleep 2
     /opt/homebrew/bin/zg --server off
 fi
