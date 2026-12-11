@@ -11,6 +11,7 @@
     },
     "bash": {
       "gh api *": "allow",
+      "find *": "allow",
       "rm -rf *": "deny",
       "curl *": "ask",
       "wget *": "ask",
@@ -21,7 +22,9 @@
     "external_directory": {
       "*": "ask",
       "/tmp/*": "allow",
+      "/private/tmp/*": "allow",
       "/var/folders/*": "allow",
+      "/private/var/folders/*": "allow",
       "/Users/hosako/.agents/*": "allow",
       "/Users/hosako/.pi/agent/*": "allow",
       "/Users/hosako/IdeaProjects/samples/*": "allow",

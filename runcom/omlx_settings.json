@@ -1,0 +1,156 @@
+{
+  "version": "1.0",
+  "server": {
+    "host": "0.0.0.0",
+    "port": 8000,
+    "log_level": "info",
+    "cors_origins": [
+      "*"
+    ],
+    "server_aliases": [
+      "localhost",
+      "127.0.0.1",
+      "Hajimes-MacBookM5.local",
+      "192.168.4.60"
+    ],
+    "sse_keepalive_mode": "chunk",
+    "auto_start_on_launch": true,
+    "burst_decode_mode": "balanced",
+    "preserve_mid_system_cache": true,
+    "distributed_inference_enabled": false,
+    "max_audio_upload_size": "100MB",
+    "max_image_upload_size": "50MB",
+    "max_request_body_size": "512MB",
+    "max_image_side_length": 2048,
+    "gpu_keep_warm_interval": 0.5,
+    "gpu_keep_warm_idle_window": 300.0
+  },
+  "model": {
+    "model_dirs": [
+      "/Users/hosako/.omlx/models"
+    ],
+    "model_dir": "/Users/hosako/.omlx/models",
+    "model_fallback": false,
+    "hide_helper_models": false
+  },
+  "memory": {
+    "prefill_memory_guard": true,
+    "memory_guard_tier": "aggressive",
+    "memory_guard_custom_ceiling_gb": 0.0,
+    "soft_threshold": 0.85,
+    "hard_threshold": 0.95,
+    "prefill_safe_zone_ratio": 0.8,
+    "prefill_min_chunk_tokens": 32
+  },
+  "scheduler": {
+    "max_concurrent_requests": 1,
+    "embedding_batch_size": 32,
+    "chunked_prefill": true,
+    "prefill_priority": "context",
+    "concurrent_priority": "balanced",
+    "decode_fairness": true
+  },
+  "cache": {
+    "enabled": true,
+    "hot_cache_only": false,
+    "gdn_ssd_split_enabled": true,
+    "gdn_snapshot_storage": "auto",
+    "gdn_ssd_pending_max_size": "512MB",
+    "gdn_sidecar_precision": "fp32",
+    "ssd_cache_dir": "/Users/hosako/.omlx/cache",
+    "ssd_cache_max_size": "185GB",
+    "hot_cache_max_size": "0",
+    "hot_cache_write_through": false,
+    "ane_compile_cache": false,
+    "initial_cache_blocks": 256
+  },
+  "mcp": {
+    "config_path": null,
+    "expose_tools": true
+  },
+  "huggingface": {
+    "endpoint": "",
+    "hf_cache_enabled": true,
+    "token": ""
+  },
+  "modelscope": {
+    "endpoint": ""
+  },
+  "network": {
+    "http_proxy": "",
+    "https_proxy": "",
+    "no_proxy": "",
+    "ca_bundle": ""
+  },
+  "tls": {
+    "enabled": false,
+    "port": 8443,
+    "cert_file": "",
+    "key_file": ""
+  },
+  "sampling": {
+    "max_context_window": 32768,
+    "max_context_window_policy": null,
+    "max_tokens": 32768,
+    "temperature": 1.0,
+    "top_p": 0.95,
+    "top_k": 0,
+    "repetition_penalty": 1.0
+  },
+  "logging": {
+    "log_dir": null,
+    "retention_days": 7
+  },
+  "claude_code": {
+    "mode": "local",
+    "opus_model": "Ornith-1.5-9B-MLX",
+    "sonnet_model": "Ornith-1.5-9B-MLX",
+    "haiku_model": "Ornith-1.5-9B-MLX",
+    "desktop_enabled": false
+  },
+  "integrations": {
+    "codex_model": null,
+    "opencode_model": null,
+    "openclaw_model": null,
+    "hermes_model": null,
+    "pi_model": null,
+    "vibe_model": null,
+    "copilot_model": null,
+    "dsh_model": null,
+    "openclaw_tools_profile": "coding",
+    "markitdown_enabled": true,
+    "markitdown_expose_model": false,
+    "markitdown_max_file_size_mb": 25,
+    "markitdown_max_files_per_request": 5,
+    "markitdown_pdf_processing_engine": "markitdown",
+    "macos_say_enabled": false,
+    "web_search_provider": "ddgs",
+    "web_search_brave_api_key": "",
+    "web_search_searxng_url": "",
+    "web_search_ddgs_backends": "",
+    "web_search_max_results": 3,
+    "web_search_content_mode": "snippet",
+    "web_search_content_truncate": true,
+    "web_search_content_max_chars": 20000,
+    "splash_path": null,
+    "splash_kv_format": "int8",
+    "splash_activations": "bf16",
+    "splash_max_memory_gb": null,
+    "splash_ssd_cache_gb": null,
+    "splash_ane_prefill": true,
+    "splash_max_concurrent_requests": null,
+    "transformers_engine_enabled": false,
+    "latest_transformers_enabled": false
+  },
+  "ui": {
+    "language": "en",
+    "dashboard_layout": null,
+    "custom_theme": null
+  },
+  "usage": {
+    "usage_history": true
+  },
+  "idle_timeout": {
+    "idle_timeout_seconds": null
+  }
+}

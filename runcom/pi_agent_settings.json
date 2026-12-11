@@ -2,7 +2,7 @@
   "defaultProvider": "omlx",
   "defaultModel": "Qwen4-35B-A3B-4bit",
   "defaultThinkingLevel": "medium",
-  "lastChangelogVersion": "1.8.0",
+  "lastChangelogVersion": "1.9.1",
   "theme": "dark",
   "packages": [
     "git:github.com/coctostan/pi-superpowers",
@@ -50,6 +50,7 @@
   },
   "extensionChangelogVersions": {
     "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.90.0",
-    "{\"source\":\"npm:@gotgenes/pi-permission-system\",\"scope\":\"user\"}": "47.0.0"
-  }
+    "{\"source\":\"npm:@gotgenes/pi-permission-system\",\"scope\":\"user\"}": "49.0.0"
+  },
+  "radiusIntroShown": true
 }

@@ -27,7 +27,7 @@ function rubyRz2str() {
 function specFilePath() {
     local _name="$1"
     local _ver="$2"
-    python -c "import hashlib
+    python3 -c "import hashlib
 n=\"${_name}\";v=\"${_ver}\"
 md5=hashlib.md5()
 md5.update(n.encode('utf-8'))

@@ -1,3 +1,7 @@
+# The following lines were added by Docker Desktop to add commands to your PATH.
+export PATH="$PATH:/Users/hosako/.docker/bin"
+# End of Docker Desktop section.
+
 # source /dev/stdin <<< "(curl https://raw.githubusercontent.com/hajimeo/samples/master/runcom/bash_profile.sh --compressed)"
 
 # NOTE: for screen, .bashrc is needed, and in .bashrc, source .bash_profile

@@ -35,10 +35,10 @@
       "description": "Workspace semantic search and exact text lookup. Managed by zg install."
     },
     "local-rag": {
-      "command": "npx",
+      "command": "bash",
       "args": [
-        "-y",
-        "mcp-local-rag"
+        "-lc",
+        "exec npx -y mcp-local-rag"
       ],
       "env": {
         "BASE_DIR": "/Users/hosako/Documents/sonatype",

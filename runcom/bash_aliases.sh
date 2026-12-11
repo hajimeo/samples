@@ -1593,6 +1593,14 @@ function sync_mac() {
         # If remote has newer, do not replace (TODO: but should warn)
         rsync -avzi -u $HOME/.ssh/ ${_host}:$HOME/.ssh/
     fi
+
+    # Pulling oMlx configs from _host
+    echo "# Pulling oMlx configs from ${_host} ..." >&2
+    scp -C ${_host}:~/.omlx/model_settings.json $HOME/IdeaProjects/samples/runcom/omlx_model_settings.json
+    if scp -C ${_host}:~/.omlx/settings.json $HOME/IdeaProjects/samples/runcom/omlx_settings.json; then
+        # remove "auth" entries from the settings.json file
+        jq 'del(.auth)' $HOME/IdeaProjects/samples/runcom/omlx_settings.json > $HOME/IdeaProjects/samples/runcom/omlx_settings.json.tmp && mv -v -f $HOME/IdeaProjects/samples/runcom/omlx_settings.json.tmp $HOME/IdeaProjects/samples/runcom/omlx_settings.json
+    fi
 }
 
 function set_classpath() {
@@ -1702,26 +1710,26 @@ function startCommonUtils() {
     local _with_ollama="${5:-"n"}"
 
     # If /Volumes/Samsung_T5 is not mounted, then mount it (using password from keychain)
-    if [ -n "${_remote_host}" ] && [ ! -d "/Volumes/Samsung_T5" ]; then
-        echo "# Mounting /Volumes/Samsung_T5 from ${_remote_host}" >&2
-        timeout 10 open "smb://${_remote_host}/Samsung_T5"
-
-        if [ ! -d "$HOME/nfsmounts/Samsung_T5/hajime/nexus_executable_cache" ]; then
-            #echo "# Restarting nfsd on ${REMOTE_MAC} and showing exports ..." >&2
-            #timeout 30 ssh -t ${REMOTE_MAC} "sudo nfsd restart && sleep 3 && showmount -e"
-            echo "# Mounting ~/nfsmounts/Samsung_T5 from ${_remote_host} ..." >&2
-            # Using NFS is because some command line tool such as codex doesn't work with SMB without extra privileges.
-            timeout 60 sudo mount -t nfs -o locallocks ${_remote_host}:/Volumes/Samsung_T5 $HOME/nfsmounts/Samsung_T5
-            if [ $? -ne 0 ]; then
-                echo "# Failed to mount ~/nfsmounts/Samsung_T5 from ${_remote_host}" >&2
-                echo " Use: ssh -t ${_remote_host} \"sudo nfsd restart && sleep 3 && showmount -e\""; sleep 3
-            fi
+    #if [ -n "${_remote_host}" ] && [ ! -d "/Volumes/Samsung_T5" ]; then
+    # Currently testing NFS mount
+    #    echo "# Mounting /Volumes/Samsung_T5 from ${_remote_host}" >&2
+    #    timeout 10 open "smb://${_remote_host}/Samsung_T5"
+    #fi
+    if [ -n "${_remote_host}" ] && [ ! -d "$HOME/nfsmounts/Samsung_T5/hajime/nexus_executable_cache" ]; then
+        #echo "# Restarting nfsd on ${REMOTE_MAC} and showing exports ..." >&2
+        #timeout 30 ssh -t ${REMOTE_MAC} "sudo nfsd restart && sleep 3 && showmount -e"
+        echo "# Mounting ~/nfsmounts/Samsung_T5 from ${_remote_host} ..." >&2
+        # Using NFS is because some command line tool such as codex doesn't work with SMB without extra privileges.
+        timeout 60 sudo mount -t nfs -o locallocks ${_remote_host}:/Volumes/Samsung_T5 $HOME/nfsmounts/Samsung_T5
+        if [ $? -ne 0 ]; then
+            echo "# Failed to mount ~/nfsmounts/Samsung_T5 from ${_remote_host}" >&2
+            echo " Use: ssh -t ${_remote_host} \"sudo nfsd restart && sleep 3 && showmount -e\""; sleep 3
         fi
     fi
 
     pgStatus start
     if [[ "${_start_extra}" =~ ^[yY] ]]; then
-        echo "# Starting extra services ..." >&2
+        echo "# Starting extra services (currently slackS) ..." >&2
         #tabby_start
         slackS
         #chrome-work
@@ -1858,7 +1866,7 @@ function startCommonUtils() {
     fi
 
     if [[ "${_should_updage_zg}" =~ ^[yY] ]] && [ -d "${gd_backup_dir}" ]; then
-        if type zg &>/dev/null; then
+        if type zg &>/dev/null && zg --server status | grep -q -w 'ready'; then
             cd "${gd_backup_dir}" || return $?
             # Somehow -T pdf does not work.
             echo "INFO: zg --index on ${gd_backup_dir} ..." >&2
@@ -1870,7 +1878,24 @@ function startCommonUtils() {
                 return ${_rc}
             fi
         else
-            echo "INFO: zg command not found. Skipping indexing of ${gd_backup_dir} ..." >&2
+            echo "INFO: zg is not ready. Skipping 'zg --index' for ${gd_backup_dir} ..." >&2
+        fi
+
+        if [ -d "${gd_backup_dir}/.lancedb" ]; then
+            echo "INFO: Syncing ${gd_backup_dir} to local RAG database ..." >&2
+            BASE_DIR="${gd_backup_dir}" DB_PATH="${gd_backup_dir}/.lancedb" IGNORE_PATHS='["AGENTS.md", "**/*.pdf", ".lancedb/**"]' npx mcp-local-rag sync "${gd_backup_dir}"
+        else
+            echo "INFO: No local RAG database found in ${gd_backup_dir}. Skipping local RAG sync." >&2
         fi
     fi
+
+    echo "--------------------------------" >&2
+    echo "# Deleting misc logs ..." >&2
+    # TODO: Daily log cleanup
+    # Delete older than 1 day files from $HOME/iTerm2 and $HOME/.pi/agent/extensions/pi-permission-system/logs
+    find $HOME/iTerm2 -type f -mtime +1 -print -delete
+    find $HOME/.pi/agent/extensions/pi-permission-system/logs -type f -mtime +1 -print -delete
+    du -sh $HOME/iTerm2
+    du -sh $HOME/.pi/agent/extensions/pi-permission-system/logs
+    echo "--------------------------------" >&2
 }

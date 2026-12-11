@@ -1,6 +1,7 @@
-;npmrc example
+; This is npmrc example
+; Do not forget to check NPM_CONFIG_REGISTRY
 strict-ssl=false
-;always-auth=true
-;registry=//m5mac:8081/repository/npm-hosted/
-; _auth needs to use base64, so for example, admin admin123
+; _auth needs to use base64, so for example, if admin:admin123
 //m5mac:8081/repository/npm-hosted/:_auth=YWRtaW46YWRtaW4xMjM=
+; It can use environment variable
+//support.staging.repo.saas.sonatype.dev/repository/npm-hajime-proxy/:_auth=${NPM_NEXUS_AUTH}
