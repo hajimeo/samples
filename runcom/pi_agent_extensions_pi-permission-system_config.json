@@ -35,6 +35,7 @@
       "/Users/hosako/Documents/cases/*": "allow",
       "/Users/hosako/Documents/cases_local/*": "allow",
       "/Volumes/Samsung_T5/hajime/cases/*": "allow",
+      "/Volumes/Samsung_T5/hajaj/*": "deny",
       "/Users/hosako/nfsmounts/Samsung_T5/*": "allow",
       "/Users/hosako/nfsmounts/Samsung_T5/hajime/cases/*": "allow",
       "/System/Volumes/Data/Users/hosako/nfsmounts/Samsung_T5/hajime/cases/*": "allow",
