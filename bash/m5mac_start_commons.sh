@@ -48,8 +48,16 @@ fi
 #/opt/homebrew/bin/kiac resume cluster > /tmp/kiac-resume.log 2>&1 && sleep 30
 #/opt/homebrew/bin/kubectl proxy --address='0.0.0.0' --port=16443 --accept-hosts='^.*$' > /tmp/kiac-proxy.log 2>&1 &
 
-# If the SSD drive is mounted on m1mac
-if [ ! -d "/Volumes/Samsung_T5" ]; then
-    echo "# Mounting /Volumes/Samsung_T5 from m1mac" >&2
-    timeout 10 open "smb://m1mac/Samsung_T5"
+# If the SSD drive is mounted on the remote mac (m1mac)
+if [ -n "${REMOTE_MAC}" ] && ! mount | grep -q '^/dev/disk.+/Volumes/Samsung_T5' && ! mount | grep -q 'nfsmounts/Samsung_T5'; then
+    #echo "# Restarting nfsd on ${REMOTE_MAC} and showing exports ..." >&2
+    #timeout 30 ssh -t ${REMOTE_MAC} "sudo nfsd restart && sleep 3 && showmount -e"
+    echo "# Mounting ~/nfsmounts/Samsung_T5 from ${REMOTE_MAC} ..." >&2
+    # Using NFS is because some command line tool such as codex doesn't work with SMB without extra privileges.
+    timeout 60 sudo mount -t nfs -o locallocks ${REMOTE_MAC}:/Volumes/Samsung_T5 $HOME/nfsmounts/Samsung_T5
+    if [ $? -ne 0 ]; then
+        echo "# Failed to mount ~/nfsmounts/Samsung_T5 from ${REMOTE_MAC}" >&2
+        echo " Use: ssh -t ${REMOTE_MAC} \"sudo nfsd restart && sleep 3 && showmount -e\""; sleep 3
+        # When /etc/exports is modified, sudo nfsd checkexports
+    fi
 fi
