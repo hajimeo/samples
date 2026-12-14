@@ -255,6 +255,9 @@ trusted_hash = "sha256:7e053feb72ae069512f2cbdce909745620165a5d167c5bf04dad3e313
 
 [apps.connector_69a601eef7a08191be87417cfa1c5c99.tools."ask_sona_internal_knowledge.search_sonatype_knowledge_sources"]
 approval_mode = "approve"
+
+[apps.asdk_app_69a601eef7a08191be87417cfa1c5c99.tools."ask_sona_internal_knowledge.search_sonatype_knowledge_sources"]
+approval_mode = "approve"
 # ZVEC_GREP_END
 
 [hooks.state."/Users/hosako/.codex/hooks.json:session_start:0:0"]
