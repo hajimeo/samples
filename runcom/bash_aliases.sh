@@ -1715,7 +1715,8 @@ function startCommonUtils() {
     #    echo "# Mounting /Volumes/Samsung_T5 from ${_remote_host}" >&2
     #    timeout 10 open "smb://${_remote_host}/Samsung_T5"
     #fi
-    if [ -n "${_remote_host}" ] && [ ! -d "$HOME/nfsmounts/Samsung_T5/hajime/nexus_executable_cache" ]; then
+    # If _remote_host is specified and /Volumes/Samsung_T5 is not mounted as NFS, then mount it using NFS
+    if [ -n "${_remote_host}" ] && ! mount | grep -q '^/dev/disk.+/Volumes/Samsung_T5' && ! mount | grep -q 'nfsmounts/Samsung_T5'; then
         #echo "# Restarting nfsd on ${REMOTE_MAC} and showing exports ..." >&2
         #timeout 30 ssh -t ${REMOTE_MAC} "sudo nfsd restart && sleep 3 && showmount -e"
         echo "# Mounting ~/nfsmounts/Samsung_T5 from ${_remote_host} ..." >&2
@@ -1724,10 +1725,33 @@ function startCommonUtils() {
         if [ $? -ne 0 ]; then
             echo "# Failed to mount ~/nfsmounts/Samsung_T5 from ${_remote_host}" >&2
             echo " Use: ssh -t ${_remote_host} \"sudo nfsd restart && sleep 3 && showmount -e\""; sleep 3
+            # When /etc/exports is modified, sudo nfsd checkexports
         fi
     fi
+    # Check if $HOME/Documents/cases is a broken symlink.
+    if [ -L "$HOME/Documents/cases" ] && [ ! -e "$HOME/Documents/cases" ]; then
+        echo "# ERROR: $HOME/Documents/cases is a broken symlink. Please fix it." >&2
+        ls -l "$HOME/Documents/cases"
+        return 1
+    fi
 
-    pgStatus start
+    #### Starting services
+    if type pgStatus &>/dev/null; then
+        echo "# Starting PostgreSQL service ..." >&2
+        pgStatus start
+    else
+        echo "# pgStatus command not found. Skipping PostgreSQL service start." >&2
+    fi
+
+    if type ttyd &>/dev/null; then
+        echo "# Starting ttyd on port 7681 with $HOME/IdeaProjects/samples/bash/ttyd-entry.sh ..." >&2
+        ttyd -i lo0 -p 7681 -W -a $HOME/IdeaProjects/samples/bash/ttyd-entry.sh &>/tmp/ttyd.log &
+        sleep 1
+        tail /tmp/ttyd.log
+    else
+        echo "# ttyd command not found. Skipping ttyd service start." >&2
+    fi
+
     if [[ "${_start_extra}" =~ ^[yY] ]]; then
         echo "# Starting extra services (currently slackS) ..." >&2
         #tabby_start
@@ -1747,6 +1771,7 @@ function startCommonUtils() {
     #    tail /tmp/mcpo.log
     #fi
 
+    ### Synching files with reomote and cloud
     if type sync_mac &>/dev/null; then
         echo "# Starting sync_mac" >&2
         sync_mac &>/tmp/sync_mac.log &
@@ -1754,12 +1779,52 @@ function startCommonUtils() {
         tail /tmp/sync_mac.log
     fi
 
-    if type /opt/homebrew/bin/zg &>/dev/null && ! /opt/homebrew/bin/zg --server status | grep -q -w -i 'ready'; then
-        echo "# Starting zvac-grep MCP on $(hostname) ..." >&2; sleep 2
-        /opt/homebrew/bin/zg --server on
+    local _sage_docs_sync_pid=""
+    export DEST_DIR="$HOME/Documents/sonatype/pdf_latest_docs"
+    if [ -s $HOME/IdeaProjects/work/bash/sage_docs_sync.sh ]; then
+        echo "# Starting sage_docs_sync.sh in background ..." >&2; sleep 2
+        bash $HOME/IdeaProjects/work/bash/sage_docs_sync.sh &>/tmp/sage_docs_sync.log &
+        _sage_docs_sync_pid=$!
+        sleep 1
     fi
-    # Currently not starting ollama by default
+
+    local _should_updage_zg="n"
+    if type gDrivePull &>/dev/null; then
+        echo "# Starting gDrivePull" >&2
+        local gd_backup_dir="$HOME/Documents/sonatype"
+        if gDrivePull "$gd_backup_dir"; then
+            echo "# gDrivePull completed successfully." >&2
+            _should_updage_zg="y"
+        else
+            echo "# gDrivePull failed. Skipping zg indexing." >&2
+        fi
+    fi
+
+    if [ -n "${_sage_docs_sync_pid}" ]; then
+        if ps -p "${_sage_docs_sync_pid}" > /dev/null 2>&1; then
+            echo "# sage_docs_sync.sh is still running with PID ${_sage_docs_sync_pid}. Waiting for it to complete..." >&2
+            wait "${_sage_docs_sync_pid}"
+        fi
+        echo "# sage_docs_sync.sh has already completed." >&2
+        tail /tmp/sage_docs_sync.log
+
+        if type pdf2md &>/dev/null; then
+            find ${DEST_DIR%/} -type f -name '*.pdf' -newer ${DEST_DIR%/}/.last_sync_start | while read -r _pdf; do
+                echo "INFO: Converting ${_pdf} to Markdown..." >&2
+                pdf2md "${_pdf}" "" "Y" || echo "WARNING: Failed to convert ${_pdf} to Markdown." >&2
+            done
+        else
+            echo "WARNING: pdf2md not found. Skipping PDF to Markdown conversion." >&2
+        fi
+    fi
+
+    ### Local AI related services
     if [[ "${_with_localai}" =~ ^[yY] ]]; then
+        if type /opt/homebrew/bin/zg &>/dev/null && ! /opt/homebrew/bin/zg --server status | grep -q -w -i 'ready'; then
+            echo "# Starting zvac-grep MCP on $(hostname) ..." >&2; sleep 2
+            /opt/homebrew/bin/zg --server on
+        fi
+
         #if type apfel &>/dev/null; then
             # Check afel is running on port 11435, if not, start it
         #    local _listening_pid="$(lsof -ti:11435 -s TCP:LISTEN)"
@@ -1824,68 +1889,29 @@ function startCommonUtils() {
         #if  [ -s "$HOME/.pyvenv_new/bin/open-webui" ]; then
         #    open-webui serve --host 127.0.0.1 --port 48080 &>/tmp/open-webui.log &
         #fi
-    fi
 
-    local _sage_docs_sync_pid=""
-    export DEST_DIR="$HOME/Documents/sonatype/pdf_latest_docs"
-    if [ -s $HOME/IdeaProjects/work/bash/sage_docs_sync.sh ]; then
-        echo "# Starting sage_docs_sync.sh in background ..." >&2; sleep 2
-        bash $HOME/IdeaProjects/work/bash/sage_docs_sync.sh &>/tmp/sage_docs_sync.log &
-        _sage_docs_sync_pid=$!
-        sleep 1
-    fi
-
-    local _should_updage_zg="n"
-    if type gDrivePull &>/dev/null; then
-        echo "# Starting gDrivePull" >&2
-        local gd_backup_dir="$HOME/Documents/sonatype"
-        if gDrivePull "$gd_backup_dir"; then
-            echo "# gDrivePull completed successfully." >&2
-            _should_updage_zg="y"
-        else
-            echo "# gDrivePull failed. Skipping zg indexing." >&2
-        fi
-    fi
-
-    if [ -n "${_sage_docs_sync_pid}" ]; then
-        if ps -p "${_sage_docs_sync_pid}" > /dev/null 2>&1; then
-            echo "# sage_docs_sync.sh is still running with PID ${_sage_docs_sync_pid}. Waiting for it to complete..." >&2
-            wait "${_sage_docs_sync_pid}"
-        fi
-        echo "# sage_docs_sync.sh has already completed." >&2
-        tail /tmp/sage_docs_sync.log
-
-        if type pdf2md &>/dev/null; then
-            find ${DEST_DIR%/} -type f -name '*.pdf' -newer ${DEST_DIR%/}/.last_sync_start | while read -r _pdf; do
-                echo "INFO: Converting ${_pdf} to Markdown..." >&2
-                pdf2md "${_pdf}" "" "Y" || echo "WARNING: Failed to convert ${_pdf} to Markdown." >&2
-            done
-        else
-            echo "WARNING: pdf2md not found. Skipping PDF to Markdown conversion." >&2
-        fi
-    fi
-
-    if [[ "${_should_updage_zg}" =~ ^[yY] ]] && [ -d "${gd_backup_dir}" ]; then
-        if type zg &>/dev/null && zg --server status | grep -q -w 'ready'; then
-            cd "${gd_backup_dir}" || return $?
-            # Somehow -T pdf does not work.
-            echo "INFO: zg --index on ${gd_backup_dir} ..." >&2
-            zg --index --glob '!**/*.pdf' --embedding local/potion-retrieval-32m
-            local _rc=$?
-            cd - &>/dev/null
-            if [ ${_rc} -ne 0 ]; then
-                echo "ERROR: 'zg --index' on ${gd_backup_dir} failed with exit code ${_rc}" >&2
-                return ${_rc}
+        if [[ "${_should_updage_zg}" =~ ^[yY] ]] && [ -d "${gd_backup_dir}" ]; then
+            if type zg &>/dev/null && zg --server status | grep -q -w 'ready'; then
+                cd "${gd_backup_dir}" || return $?
+                # Somehow -T pdf does not work.
+                echo "INFO: zg --index on ${gd_backup_dir} ..." >&2
+                zg --index --glob '!**/*.pdf' --embedding local/potion-retrieval-32m
+                local _rc=$?
+                cd - &>/dev/null
+                if [ ${_rc} -ne 0 ]; then
+                    echo "ERROR: 'zg --index' on ${gd_backup_dir} failed with exit code ${_rc}" >&2
+                    return ${_rc}
+                fi
+            else
+                echo "INFO: zg is not ready. Skipping 'zg --index' for ${gd_backup_dir} ..." >&2
             fi
-        else
-            echo "INFO: zg is not ready. Skipping 'zg --index' for ${gd_backup_dir} ..." >&2
-        fi
 
-        if [ -d "${gd_backup_dir}/.lancedb" ]; then
-            echo "INFO: Syncing ${gd_backup_dir} to local RAG database ..." >&2
-            BASE_DIR="${gd_backup_dir}" DB_PATH="${gd_backup_dir}/.lancedb" IGNORE_PATHS='["AGENTS.md", "**/*.pdf", ".lancedb/**"]' npx mcp-local-rag sync "${gd_backup_dir}"
-        else
-            echo "INFO: No local RAG database found in ${gd_backup_dir}. Skipping local RAG sync." >&2
+            if [ -d "${gd_backup_dir}/.lancedb" ]; then
+                echo "INFO: Syncing ${gd_backup_dir} to local RAG database ..." >&2
+                BASE_DIR="${gd_backup_dir}" DB_PATH="${gd_backup_dir}/.lancedb" IGNORE_PATHS='["AGENTS.md", "**/*.pdf", ".lancedb/**"]' npx mcp-local-rag sync "${gd_backup_dir}"
+            else
+                echo "INFO: No local RAG database found in ${gd_backup_dir}. Skipping local RAG sync." >&2
+            fi
         fi
     fi
 
@@ -1898,4 +1924,23 @@ function startCommonUtils() {
     du -sh $HOME/iTerm2
     du -sh $HOME/.pi/agent/extensions/pi-permission-system/logs
     echo "--------------------------------" >&2
+
+
+    # If the below weren't updated in the past 1 day, then update them. This is to avoid updating too frequently.
+    if [ ! -f /tmp/update_commands.last ] || [ $(find /tmp/update_commands.last -mtime +1 -print) ]; then
+        echo "# Updating frequently updated commands ..." >&2
+        date | tee /tmp/update_commands.last
+        if type codex &>/dev/null; then
+            echo "# Updating codex commands ..." >&2
+            codex update
+        fi
+        if type claude &>/dev/null; then
+            echo "# Updating claude commands ..." >&2
+            claude update
+        fi
+        if type pi &>/dev/null; then
+            echo "# Updating pi commands ..." >&2
+            pi update && pi update --extensions
+        fi
+    fi
 }
