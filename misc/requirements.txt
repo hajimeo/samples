@@ -287,6 +287,7 @@ rfc3987-syntax==1.1.0
 rich==15.0.0
 rich-rst==2.1.0
 rpds-py==2026.6.3
+ruamel.yaml==0.19.1
 safehttpx==0.1.7
 safetensors==0.7.0
 scipy==1.17.1
@@ -355,6 +356,7 @@ websocket-client==1.9.0
 websockets==15.0.1
 wheel==0.47.0
 widgetsnbextension==4.0.15
+xdg-base-dirs==6.1.0
 xlrd==2.0.2
 xlsxwriter==3.2.9
 xmltodict==1.0.4
