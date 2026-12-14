@@ -1743,13 +1743,13 @@ function startCommonUtils() {
         echo "# pgStatus command not found. Skipping PostgreSQL service start." >&2
     fi
 
-    if type ttyd &>/dev/null; then
-        echo "# Starting ttyd on port 7681 with $HOME/IdeaProjects/samples/bash/ttyd-entry.sh ..." >&2
-        ttyd -i lo0 -p 7681 -W -a $HOME/IdeaProjects/samples/bash/ttyd-entry.sh &>/tmp/ttyd.log &
+    if type ttyd &>/dev/null && [ -s "$HOME/IdeaProjects/work/bash/ttyd-entry.sh" ]; then
+        echo "# Starting ttyd on port 7681 with $HOME/IdeaProjects/work/bash/ttyd-entry.sh ..." >&2
+        ttyd -i lo0 -p 7681 -W -a $HOME/IdeaProjects/work/bash/ttyd-entry.sh &>/tmp/ttyd.log &
         sleep 1
         tail /tmp/ttyd.log
     else
-        echo "# ttyd command not found. Skipping ttyd service start." >&2
+        echo "# ttyd command not found or $HOME/IdeaProjects/work/bash/ttyd-entry.sh is missing. Skipping ttyd service start." >&2
     fi
 
     if [[ "${_start_extra}" =~ ^[yY] ]]; then
