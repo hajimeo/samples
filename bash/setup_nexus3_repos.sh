@@ -3394,12 +3394,15 @@ function f_setup_saml_simplesaml() {
     fi
 }
 
+# To avoid 'The requested redirect_uri is missing in the client configuration.'
+#ISSUER=http://utm-ubuntu:9998 f_start_oidc_server "http://utm-ubuntu:8081/oidc/callback"
 function f_start_oidc_server() {
     # Zitadel/oidc clone: https://github.com/hajimeo/oidc/tree/main/example/server
     local __doc__="Install and start a dummy OIDC service: https://github.com/hajimeo/oidc/blob/main/README.md#how-to-use-it"
-    local _redirect_urls="${1-"http://localhost:9999/auth/callback"}"
+    local _redirect_urls="${1}"
     local _install_dir="${2:-"${_SHARE_DIR%/}/oidcserver"}"
     local _users_json="${3:-"${_install_dir%/}/oidcserver-users.json"}"
+    # NOTE: test-user and verysecure
 
     # Installing oidcserver
     if [ ! -d "${_install_dir%/}" ]; then
@@ -3451,6 +3454,8 @@ function f_setup_oauth2_oidcserver() {
     local _oidc_url="${1:-"http://localhost:9998/"}"
     local _client_id="${2:-"web"}"
     local _client_secret="${3:-"secret"}"
+    _log "INFO" "Jist in casse, re-setting Realms with OAuth2Realm ..."
+    f_put_realms "OAuth2Realm"
     if ! f_api "/service/rest/internal/ui/oauth2" '{"idpJwksUrl":"'${_oidc_url%/}'/keys","idpJwsAlgorithm":"RS256","idpJwks":"","usernameClaim":"preferred_username","firstNameClaim":"given_name","lastNameClaim":"family_name","emailClaim":"email","groupsClaim":"groups","exactMatchClaims":{},"clientId":"'${_client_id}'","clientSecret":"'${_client_secret}'","idpAuthorizationUrl":"'${_oidc_url%/}'/auth","idpLogoutUrl":"'${_oidc_url%/}'/end_session","idpTokenUrl":"'${_oidc_url%/}'/oauth/token","authorizationCustomParams":{},"tokenRequestCustomParams":{}}' "PUT"; then
         echo "If OAuth 2.0 is already configured, please check ${_NEXUS_URL%/}/#admin/security/oauth2"
         echo "[INFO] Please make sure the following nexus.properties are set:"
@@ -3459,7 +3464,7 @@ function f_setup_oauth2_oidcserver() {
     #nexus.session.secureCookie=false'
         return 1
     fi
-    f_put_realms "OAuth2Realm"
+    _log "INFO" "OIDC configuration is set."
 }
 
 function f_start_dummy_smtp() {
