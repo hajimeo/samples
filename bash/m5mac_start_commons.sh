@@ -15,9 +15,9 @@ if type /opt/homebrew/bin/omlx &>/dev/null; then
 elif type /opt/homebrew/bin/mirai &>/dev/null; then
     # Mirai or oMlx even though the ports are different
     _mirai_model="trymirai/Qwen3.8-27B-S"   # or Qwen3.5-9B-M
-    if ! curl -sf -m5 -o/dev/null http://${_BRIDGE_IP}:7999/v1/models; then
-        echo "# Starting mirai uzu with '${_mirai_model}' on $(hostname) because ${_BRIDGE_IP}:7999 is not reachable" >&2; sleep 2
-        /opt/homebrew/bin/mirai server --model ${_mirai_model} --host 0.0.0.0 --port 7999 &> /tmp/mirai_uzu.log &
+    if ! curl -sf -m5 -o/dev/null http://${_BRIDGE_IP}:7990/v1/models; then
+        echo "# Starting mirai uzu with '${_mirai_model}' on $(hostname) because ${_BRIDGE_IP}:7990 is not reachable" >&2; sleep 2
+        /opt/homebrew/bin/mirai server --model ${_mirai_model} --host 0.0.0.0 --port 7990 &> /tmp/mirai_uzu.log &
         sleep 2
         tail -n 20 /tmp/mirai_uzu.log
     fi
