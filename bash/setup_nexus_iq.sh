@@ -1048,7 +1048,7 @@ function f_setup_oauth2_oidcserver() {
                  "idpTokenUrl": "'${_oidc_url%/}'/oauth/token"
                }
              }' || return $?
-    _log "INFO" "OIDC configuration is set. Please test with the OIDC"
+    _log "INFO" "OIDC configuration is set."
     _log "INFO" "f_config_update might be needed to update baseUrl for callback URL."
 }
 
