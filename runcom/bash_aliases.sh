@@ -299,6 +299,24 @@ alias docker_rm_old="docker ps -a | grep -E '(years|[0-9][0-9]+ months) ago\s+Ex
 # virt-manager remembers the connections, so normally would not need to start in this way.
 alias kvm='virt-manager -c "qemu+ssh://virtuser@dh1/system?socket=/var/run/libvirt/libvirt-sock" &>/tmp/virt-manager.out &'
 # skopeoCp nxrm3helmha-k8s.standalone.localdomain/docker-quay-proxy/buildah/stable:v1.21.4 "nxrm3helmha-k8s.standalone.localdomain/docker-quay-proxy/buildah/stable:v1.21.4_amd64" "amd64"
+function utmVmIP() {
+    local _vm_name="${1-"Ubuntu 22.04"}"
+    local _ip_regex="${2:-"^192"}"
+    if [ ! -x "/Applications/UTM.app/Contents/MacOS/utmctl" ]; then
+        echo "Error: /Applications/UTM.app/Contents/MacOS/utmctl not found" >&2
+        return 1
+    fi
+    # If no _vm_name is provided, list all VMs and their IPs
+    if [ -z "${_vm_name}" ]; then
+        /Applications/UTM.app/Contents/MacOS/utmctl list | rg '\s+started\s+(.+)' -o -r '$1' | while read -r _vm; do
+            local _ip="$(/Applications/UTM.app/Contents/MacOS/utmctl ip-address "${_vm}" | grep -E "${_ip_regex}" | awk '{print $1}')"
+            echo "${_vm}: ${_ip}"
+        done
+        return 0
+    fi
+    /Applications/UTM.app/Contents/MacOS/utmctl ip-address "${_vm_name}" | grep -E "${_ip_regex}" | awk '{print $1}'
+}
+
 function skopeoCp() {
     local _src="${1}"   # nxrm3helmha-k8s.standalone.localdomain/docker-proxy/buildah/stable:v1.21.4
     local _dst="${2}"   # {image_name_without_slash}_{tag}.tar:{image_name_without_slash}:{tag}
@@ -1716,14 +1734,14 @@ function startCommonUtils() {
     #    timeout 10 open "smb://${_remote_host}/Samsung_T5"
     #fi
     # If _remote_host is specified and /Volumes/Samsung_T5 is not mounted as NFS, then mount it using NFS
-    if [ -n "${_remote_host}" ] && ! mount | grep -q '^/dev/disk.+/Volumes/Samsung_T5' && ! mount | grep -q 'nfsmounts/Samsung_T5'; then
+    if [ -n "${_remote_host}" ] && ! mount | grep -qE '^/dev/disk.+/Volumes/Samsung_T5' && ! mount | grep -q 'nfsmounts/Samsung_T5'; then
         #echo "# Restarting nfsd on ${REMOTE_MAC} and showing exports ..." >&2
         #timeout 30 ssh -t ${REMOTE_MAC} "sudo nfsd restart && sleep 3 && showmount -e"
         echo "# Mounting ~/nfsmounts/Samsung_T5 from ${_remote_host} ..." >&2
         # Using NFS is because some command line tool such as codex doesn't work with SMB without extra privileges.
         timeout 60 sudo mount -t nfs -o locallocks ${_remote_host}:/Volumes/Samsung_T5 $HOME/nfsmounts/Samsung_T5
         if [ $? -ne 0 ]; then
-            echo "# Failed to mount ~/nfsmounts/Samsung_T5 from ${_remote_host}" >&2
+            echo "# ERROR: Failed to mount ~/nfsmounts/Samsung_T5 from ${_remote_host}" >&2
             echo " Use: ssh -t ${_remote_host} \"sudo nfsd restart && sleep 3 && showmount -e\""; sleep 3
             # When /etc/exports is modified, sudo nfsd checkexports
         fi
@@ -1740,16 +1758,22 @@ function startCommonUtils() {
         echo "# Starting PostgreSQL service ..." >&2
         pgStatus start
     else
-        echo "# pgStatus command not found. Skipping PostgreSQL service start." >&2
+        echo "# WARN: pgStatus command not found. Skipping PostgreSQL service start." >&2
     fi
 
     if type ttyd &>/dev/null && [ -s "$HOME/IdeaProjects/work/bash/ttyd-entry.sh" ]; then
-        echo "# Starting ttyd on port 7681 with $HOME/IdeaProjects/work/bash/ttyd-entry.sh ..." >&2
-        ttyd -i lo0 -p 7681 -W -a $HOME/IdeaProjects/work/bash/ttyd-entry.sh &>/tmp/ttyd.log &
-        sleep 1
-        tail /tmp/ttyd.log
+        # If ttyd is not running on port 7681, then start it
+        local _ttyd_pid="$(lsof -ti:7681 -s TCP:LISTEN)"
+        if [ -n "${_ttyd_pid}" ]; then
+            echo "# Port 7681 is used by PID ${_ttyd_pid}. Skipping ttyd service start." >&2
+        else
+            echo "# Starting ttyd on port 7681 with $HOME/IdeaProjects/work/bash/ttyd-entry.sh ..." >&2
+            ttyd -i lo0 -p 7681 -W -a $HOME/IdeaProjects/work/bash/ttyd-entry.sh &>/tmp/ttyd.log &
+            sleep 1
+            tail /tmp/ttyd.log
+        fi
     else
-        echo "# ttyd command not found or $HOME/IdeaProjects/work/bash/ttyd-entry.sh is missing. Skipping ttyd service start." >&2
+        echo "# WARN: ttyd command not found or $HOME/IdeaProjects/work/bash/ttyd-entry.sh is missing. Skipping ttyd service start." >&2
     fi
 
     if [[ "${_start_extra}" =~ ^[yY] ]]; then
@@ -1796,7 +1820,7 @@ function startCommonUtils() {
             echo "# gDrivePull completed successfully." >&2
             _should_updage_zg="y"
         else
-            echo "# gDrivePull failed. Skipping zg indexing." >&2
+            echo "# ERROR: gDrivePull failed. Skipping zg indexing." >&2
         fi
     fi
 
@@ -1810,11 +1834,11 @@ function startCommonUtils() {
 
         if type pdf2md &>/dev/null; then
             find ${DEST_DIR%/} -type f -name '*.pdf' -newer ${DEST_DIR%/}/.last_sync_start | while read -r _pdf; do
-                echo "INFO: Converting ${_pdf} to Markdown..." >&2
-                pdf2md "${_pdf}" "" "Y" || echo "WARNING: Failed to convert ${_pdf} to Markdown." >&2
+                echo "# Converting ${_pdf} to Markdown..." >&2
+                pdf2md "${_pdf}" "" "Y" || echo "WARN: Failed to convert ${_pdf} to Markdown." >&2
             done
         else
-            echo "WARNING: pdf2md not found. Skipping PDF to Markdown conversion." >&2
+            echo "WARN: pdf2md not found. Skipping PDF to Markdown conversion." >&2
         fi
     fi
 
@@ -1874,11 +1898,10 @@ function startCommonUtils() {
                 echo "# how to stop 'killall Ollama && pkill ollama'" >&2
             fi
         #elif type mirai &>/dev/null; then
-        #    # Using port 7777 as zg uses 7999 on my Mac
-        #    if ! curl -sf -m5 -o/dev/null http://127.0.0.1:7777/v1/models; then
-        #        local _mirai_model="trymirai/Qwen3.5-9B-M"
-        #        echo "# Starting mirai uzu with '${_mirai_model}' on 127.0.0.1:7777 ..." >&2; sleep 2
-        #        /opt/homebrew/bin/mirai server --model ${_mirai_model} --port 7777 &> /tmp/mirai_uzu.log &
+        #    # Using port 7990 as zg uses 7999 on my Mac
+        #    if ! curl -sf -m5 -o/dev/null http://127.0.0.1:7990/v1/models; then
+        #        echo "# Starting mirai uzu with 'trymirai/Qwen3.5-9B-M' on 127.0.0.1:7990 ..." >&2; sleep 2
+        #        /opt/homebrew/bin/mirai server --model trymirai/Qwen3.5-9B-M --port 7990 &> /tmp/mirai_uzu.log &
         #        sleep 2
         #        tail -n 20 /tmp/mirai_uzu.log
         #    fi
@@ -1894,23 +1917,23 @@ function startCommonUtils() {
             if type zg &>/dev/null && zg --server status | grep -q -w 'ready'; then
                 cd "${gd_backup_dir}" || return $?
                 # Somehow -T pdf does not work.
-                echo "INFO: zg --index on ${gd_backup_dir} ..." >&2
+                echo "# Running zg --index on ${gd_backup_dir} ..." >&2
                 zg --index --glob '!**/*.pdf' --embedding local/potion-retrieval-32m
                 local _rc=$?
                 cd - &>/dev/null
                 if [ ${_rc} -ne 0 ]; then
-                    echo "ERROR: 'zg --index' on ${gd_backup_dir} failed with exit code ${_rc}" >&2
+                    echo "# ERROR: 'zg --index' on ${gd_backup_dir} failed with exit code ${_rc}" >&2
                     return ${_rc}
                 fi
             else
-                echo "INFO: zg is not ready. Skipping 'zg --index' for ${gd_backup_dir} ..." >&2
+                echo "# WARN: zg is not ready. Skipping 'zg --index' for ${gd_backup_dir} ..." >&2
             fi
 
             if [ -d "${gd_backup_dir}/.lancedb" ]; then
-                echo "INFO: Syncing ${gd_backup_dir} to local RAG database ..." >&2
+                echo "# Syncing ${gd_backup_dir} to local RAG database ..." >&2
                 BASE_DIR="${gd_backup_dir}" DB_PATH="${gd_backup_dir}/.lancedb" IGNORE_PATHS='["AGENTS.md", "**/*.pdf", ".lancedb/**"]' npx mcp-local-rag sync "${gd_backup_dir}"
             else
-                echo "INFO: No local RAG database found in ${gd_backup_dir}. Skipping local RAG sync." >&2
+                echo "# WARN: No local RAG database found in ${gd_backup_dir}. Skipping local RAG sync." >&2
             fi
         fi
     fi
@@ -1919,28 +1942,42 @@ function startCommonUtils() {
     echo "# Deleting misc logs ..." >&2
     # TODO: Daily log cleanup
     # Delete older than 1 day files from $HOME/iTerm2 and $HOME/.pi/agent/extensions/pi-permission-system/logs
-    find $HOME/iTerm2 -type f -mtime +1 -print -delete
-    find $HOME/.pi/agent/extensions/pi-permission-system/logs -type f -mtime +1 -print -delete
+    find $HOME/iTerm2 -type f -mtime +1 -delete
     du -sh $HOME/iTerm2
+    find $HOME/.pi/agent/extensions/pi-permission-system/logs -type f -mtime +1 -delete
     du -sh $HOME/.pi/agent/extensions/pi-permission-system/logs
+    find $HOME/.codex/sessions -type f -mtime +45 -delete
+    find $HOME/.codex/sessions -mindepth 1 -type d -empty -delete
+    du -sh $HOME/.codex/sessions
+    find $HOME/.claude/projects -type f -mtime +45 -delete
+    find $HOME/.claude/projects -mindepth 1 -type d -empty -delete
+    du -sh $HOME/.claude/projects
     echo "--------------------------------" >&2
 
 
-    # If the below weren't updated in the past 1 day, then update them. This is to avoid updating too frequently.
-    if [ ! -f /tmp/update_commands.last ] || [ $(find /tmp/update_commands.last -mtime +1 -print) ]; then
+    # Delete /tmp/update_commands.last if older than 1 day, so that next time it will update commands
+    find /tmp/update_commands.last -mtime +1 -delete
+    if [ ! -f /tmp/update_commands.last ]; then
+        local _was_failed=false
         echo "# Updating frequently updated commands ..." >&2
-        date | tee /tmp/update_commands.last
         if type codex &>/dev/null; then
             echo "# Updating codex commands ..." >&2
-            codex update
+            codex update || _was_failed=true
         fi
         if type claude &>/dev/null; then
             echo "# Updating claude commands ..." >&2
-            claude update
+            claude update || _was_failed=true
         fi
         if type pi &>/dev/null; then
             echo "# Updating pi commands ..." >&2
-            pi update && pi update --extensions
+            pi update || _was_failed=true
+            pi update --extensions || _was_failed=true
         fi
+        # Somehow this is not working. Probably some command returns non-zero exit code even if it succeeds. So, not checking return code for now.
+        #if ${_was_failed}; then
+        #    echo "# WARN: Some commands failed to update. Not updating /tmp/update_commands.last." >&2
+        #else
+            date | tee /tmp/update_commands.last
+        #fi
     fi
 }
