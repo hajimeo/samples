@@ -38,6 +38,7 @@ print(\"Specs/%s/%s/%s/%s/%s/%s.podspec.json\" % (h[0],h[1],h[2],n,v,n))"
 _ORIG_JAVA_HOME=""
 function _java_home() {
     local _prod_ver="${1}"
+    local _is_java8=false
     local _is_java11=false
     local _is_java17=false
     local _is_java21=false
@@ -49,7 +50,7 @@ function _java_home() {
     elif [[ "${_prod_ver}" =~ 3\.(7[1-9]\.|8[0-6]\.).+ ]]; then
         _is_java17=true
     elif [[ "${_prod_ver}" =~ 3\.70.+ ]]; then
-        _is_java11=true
+        _is_java8=true
     elif [[ "${_prod_ver}" =~ 1\.2[1-9][0-9]\. ]]; then  # For IQ v21x+
         _is_java25=true
     elif [[ "${_prod_ver}" =~ 1\.20[4-9]\. ]]; then  # For IQ v204+
@@ -68,7 +69,7 @@ function _java_home() {
             export APP_JAVA_HOME="${JAVA_HOME_25}"
             echo "# export JAVA_HOME=\"${JAVA_HOME_25}\""
         else
-            echo "# Make sure JAVA_HOME is set to Java 25"; sleep 3
+            echo "# WARN: Make sure JAVA_HOME is set to Java 25"; sleep 3
         fi
     elif ${_is_java21}; then
         if ${_is_java_bundled}; then
@@ -81,7 +82,7 @@ function _java_home() {
             export APP_JAVA_HOME="${JAVA_HOME_21}"
             echo "# export JAVA_HOME=\"${JAVA_HOME_21}\""
         else
-            echo "# Make sure JAVA_HOME is set to Java 21"; sleep 3
+            echo "# WARN: Make sure JAVA_HOME is set to Java 21"; sleep 3
         fi
     elif ${_is_java17}; then
         if [ -d "${JAVA_HOME_17}" ]; then
@@ -92,7 +93,7 @@ function _java_home() {
             export APP_JAVA_HOME="${JAVA_HOME_17}"
             echo "# export JAVA_HOME=\"${JAVA_HOME_17}\""
         else
-            echo "# Make sure JAVA_HOME is set to Java 17"; sleep 3
+            echo "# WARN: Make sure JAVA_HOME is set to Java 17"; sleep 3
         fi
     elif ${_is_java11}; then
         if [ -d "${JAVA_HOME_11}" ]; then
@@ -103,7 +104,18 @@ function _java_home() {
             export APP_JAVA_HOME="${JAVA_HOME_11}"
             echo "# export JAVA_HOME=\"${JAVA_HOME_11}\""
         else
-            echo "# Make sure JAVA_HOME is set to Java 11"; sleep 3
+            echo "# WARN: Make sure JAVA_HOME is set to Java 11"; sleep 3
+        fi
+    elif ${_is_java8}; then
+        if [ -d "${JAVA_HOME_8}" ]; then
+            _ORIG_JAVA_HOME="${JAVA_HOME}"
+            export JAVA_HOME="${JAVA_HOME_8}" #NEXUSTOOLS_JAVA_HOME="${JAVA_HOME_8}"
+            export INSTALL4J_JAVA_HOME="${JAVA_HOME_8}"
+            export INSTALL4J_JAVA_HOME_OVERRIDE="${JAVA_HOME_8}"
+            export APP_JAVA_HOME="${JAVA_HOME_8}"
+            echo "# export JAVA_HOME=\"${JAVA_HOME_8}\""
+        else
+            echo "# WARN: Make sure JAVA_HOME is set to Java 8"; sleep 3
         fi
     elif [ -n "${_ORIG_JAVA_HOME}" ]; then
         export JAVA_HOME="${_ORIG_JAVA_HOME}"
@@ -1466,7 +1478,10 @@ function ai_cli() {
         _ticketNo="$(guessTicketNo)"
     fi
     if [ -z "${_prompt}" ]; then
-        _prompt="$(_generatePrompt "${_ticketNo}") Utilise \"subagents\" when the actual investigation is needed. If you are not sure, ask for a plan first."
+        _prompt="$(_generatePrompt "${_ticketNo}")
+When you plan and if \"local-rag\" is available, use it to decide the troubleshooting plan. As it could be obsorated, you may need to verify.
+If you find the issue happened on a certain date/time, ask if \"nexus-support-log-analyzer\" should be used to prewarm the logs.
+Utilise \"subagents\" and display the plan before the actual investigation first."
     fi
     local _local_model="${3:-"${LOCAL_AI_MODEL}"}"
     local _ai_provider="${4:-"${LOCAL_AI_PROVIDER}"}"   # mirai or mirai-local
