@@ -21,7 +21,7 @@
   },
   "subagents": {
     "defaultProvider": "omlx",
-    "defaultModel": "Qwen4-35B-A3B-4bit",
+    "defaultModel": "Mellum2.1-12B-A2.5B-Thinking-6bit",
     "defaultThinking": "medium",
     "maxThinking": "high",
     "maxConcurrency": 3,
@@ -31,7 +31,7 @@
         "thinking": "low"
       },
       "worker": {
-        "model": "omlx/Qwen4-35B-A3B-4bit",
+        "model": "omlx/Mellum2.1-12B-A2.5B-Thinking-6bit",
         "thinking": "medium"
       },
       "reviewer": {
