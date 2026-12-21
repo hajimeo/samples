@@ -21,7 +21,7 @@
   },
   "subagents": {
     "defaultProvider": "omlx",
-    "defaultModel": "Mellum2.1-12B-A2.5B-Thinking-6bit",
+    "defaultModel": "Qwen4-35B-A3B-4bit",
     "defaultThinking": "medium",
     "maxThinking": "high",
     "maxConcurrency": 3,
@@ -31,7 +31,7 @@
         "thinking": "low"
       },
       "worker": {
-        "model": "omlx/Mellum2.1-12B-A2.5B-Thinking-6bit",
+        "model": "omlx/Qwen4-35B-A3B-4bit",
         "thinking": "medium"
       },
       "reviewer": {
@@ -49,8 +49,8 @@
     }
   },
   "extensionChangelogVersions": {
-    "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.90.0",
-    "{\"source\":\"npm:@gotgenes/pi-permission-system\",\"scope\":\"user\"}": "53.0.0"
+    "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.91.0",
+    "{\"source\":\"npm:@gotgenes/pi-permission-system\",\"scope\":\"user\"}": "54.1.0"
   },
   "radiusIntroShown": true
 }

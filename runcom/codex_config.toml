@@ -77,6 +77,8 @@ BROWSER_USE_CODEX_APP_VERSION = "26.1103.41825"
 NODE_REPL_TRUSTED_SERVICES = '{"browser":"/Users/hosako/.codex/plugins/cache/openai-bundled/browser/26.1103.41825/scripts/browser-service.mjs","sky":"@oai/sky/service"}'
 SKY_CUA_SERVICE_PATH = "/Users/hosako/.codex/computer-use/Codex Computer Use.app"
 CODEX_CLI_PATH = "/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex"
+SKY_ENABLE_AUDIO = "0"
+NODE_REPL_ENABLE_AUDIO = "0"
 
 [mcp_servers.atlassian2]
 command = "npx"
@@ -198,24 +200,20 @@ enabled = true
 [plugins."computer-use@openai-bundled"]
 enabled = true
 
-[marketplaces.openai-bundled]
-source_type = "local"
-source = "/Users/hosako/.codex/.tmp/bundled-marketplaces/openai-bundled"
-
-[marketplaces.openai-primary-runtime]
-source_type = "local"
-source = "/Users/hosako/.cache/codex-runtimes/codex-primary-runtime/plugins/openai-primary-runtime"
-
 [marketplaces.claude-plugins-official]
 last_updated = "2026-08-23T22:13:27Z"
 last_revision = "340e33aef211d95769d252324854497af871dafe"
 source_type = "git"
 source = "https://github.com/anthropics/claude-plugins-official.git"
 
+[marketplaces.openai-bundled]
+source_type = "local"
+source = "/Users/hosako/.codex/.tmp/bundled-marketplaces/openai-bundled"
+
 [desktop]
 default-service-tier = "fast"
 dock-icon-preference = "codex-system"
-conversationDetailMode = "STEPS_COMMANDS"
+conversationDetailMode = "STEPS_PROSE"
 ambient-suggestions-enabled = true
 migratedFollowUpQueueToSteer = true
 
@@ -301,3 +299,7 @@ enabled = false
 
 [plugins."claude-mem@claude-mem-local"]
 enabled = false
+
+[marketplaces.openai-primary-runtime]
+source_type = "local"
+source = "/Users/hosako/.cache/codex-runtimes/codex-primary-runtime/plugins/openai-primary-runtime"

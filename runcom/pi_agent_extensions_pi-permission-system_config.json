@@ -29,6 +29,7 @@
       "/Users/hosako/.agents/*": "allow",
       "/Users/hosako/.agents/skills/*": "allow",
       "/Users/hosako/.pi/agent/*": "allow",
+      "/Users/hosako/IdeaProjects": "allow",
       "/Users/hosako/IdeaProjects/samples/*": "allow",
       "/Users/hosako/IdeaProjects/work/*": "allow",
       "/Users/hosako/IdeaProjects/nexus-internal": "allow",

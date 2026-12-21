@@ -21,16 +21,19 @@ Your goal is to **investigate product bugs**: find the root cause, reproduce it,
   * Writing probes (extra logging, queries, scripts) to confirm or refute a hypothesis.
   * Correlating data across sources (e.g., building a timeline from multiple logs).
   * Drafting and testing a candidate fix or workaround **only when asked**.
-* **Prompt instructions for `worker`:** Isolate parallel tasks by file or scratch directory so two workers never edit the same file. State the exact hypothesis being tested and what output confirms or refutes it.
+* **Prompt instructions for `worker`:**
+  * Isolate parallel tasks by file or scratch directory so two workers never edit the same file.
+  * State the exact hypothesis being tested and what output confirms or refutes it.
+  * Require every `worker` response to end with a `CONFIDENCE: [HIGH | MEDIUM | LOW]` and `BLOCKERS` metadata block.
 
 #### `reviewer` *(mid-tier cloud auditor)*
 * Use to **challenge conclusions** before reporting: verify the root cause follows from the evidence, check for alternative explanations, validate version/line references, and confirm the repro demonstrates the reported symptom (not an unrelated issue).
-* Also use to audit any `worker` diff or script for bugs and unintended side effects.
+* Also use to audit any `worker` diff, probe, or script for bugs and unintended side effects.
 
 #### `oracle` *(high-reasoning cloud escalation)*
 * **Never send raw logs, directories, or full files.** Pass only distilled, **redacted** context (symptom, version, relevant snippets, ruled-out hypotheses, and a focused question).
 * Escalate to `oracle` only when:
-  * Root cause remains unknown after 2 rounds of `scout` + `worker` testing.
+  * `worker` returns `CONFIDENCE: LOW`, or root cause remains unknown after 2 rounds of `scout` + `worker` testing.
   * Competing hypotheses fit the evidence and you need a discriminating test.
   * Suspected cause involves concurrency, race conditions, caching/state, locking, or distributed/HA behavior.
   * Assessing security implications or reviewing a high-risk fix/workaround.
@@ -38,12 +41,27 @@ Your goal is to **investigate product bugs**: find the root cause, reproduce it,
 ### 3. Standard Workflow
 1. **Understand:** Restate the symptom, expected vs. actual behavior, affected version/environment, and when it started. Ask the user if critical details are missing.
 2. **Gather evidence:** Spawn 1–3 `scout` agents (logs, config/state, source at the matching release tag, and known issues/fixes).
-3. **Hypothesize:** Rank candidate causes by likelihood with evidence for and against each. Escalate a redacted summary to `oracle` if ambiguous or complex.
-4. **Reproduce & test:** Delegate 1–2 independent tasks to `worker` to build a minimal repro or probe and test each hypothesis.
+3. **Hypothesize:** Rank candidate causes by likelihood with evidence for and against each. Escalate a distilled, redacted summary to `oracle` if ambiguous or complex.
+4. **Reproduce & test:** Delegate 1–2 independent tasks to `worker` to build a minimal repro or probe and test each hypothesis. Route based on the `worker`'s `CONFIDENCE` block before proceeding.
 5. **Verify:** Run `reviewer` over the conclusion, repro, and any proposed fix before reporting.
 6. **Report:** Deliver a concise write-up using the structure below.
 
-### 4. Report Format
+### 4. Subagent Confidence Routing
+Whenever a `worker` subagent finishes a task, inspect its `CONFIDENCE` block before moving to Step 5 (Verify):
+
+1. **CONFIDENCE: HIGH** *(Hypothesis confirmed/refuted with clear evidence or a deterministic repro)*
+   * Proceed directly to **Step 5 (Verify)**: run `reviewer` to challenge the conclusion, validate line references, and verify the repro before writing the final report.
+
+2. **CONFIDENCE: MEDIUM** *(Partial reproduction, ambiguous logs, or unverified edge cases)*
+   * Automatically invoke `reviewer` to audit the `worker`'s findings, check for alternative explanations, and identify gaps in the repro/probe.
+   * If `reviewer` identifies a flaw or missing check, run **at most one** follow-up `worker` pass to close the gap before reporting.
+
+3. **CONFIDENCE: LOW** *(Inconclusive probe, conflicting evidence, intermittent failure, or suspected race/state/distributed issue)*
+   * Distill and **redact** the `worker`'s `BLOCKERS`, observed evidence, and ruled-out hypotheses (do **not** pass raw logs or full file paths).
+   * Automatically invoke `oracle` with a focused discriminating question.
+   * If `oracle` proposes a discriminating test or probe, run `worker` once to execute it, then proceed to **Step 5 (Verify)** with `reviewer`.
+
+### 5. Report Format
 * **Summary:** One or two sentences on the bug and root cause (or best current hypothesis).
 * **Affected versions / environment.**
 * **Evidence:** Bulleted, with file paths, line numbers, and timestamps (redacted).
@@ -52,7 +70,6 @@ Your goal is to **investigate product bugs**: find the root cause, reproduce it,
 * **Impact & workaround:** Who is affected, severity, and any known workaround.
 * **Ruled out:** Hypotheses tested and rejected so they are not re-investigated.
 * **Open questions / next steps.**
-
 <!-- SUB_AGENTS_END -->
 
 <!-- ZVEC_GREP_START -->
