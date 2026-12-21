@@ -147,9 +147,10 @@ function f_install_nexus3() {
     fi
 
     if [ -z "${_ver}" ] || [ "${_ver}" == "latest" ]; then
-        # API: https://api.github.com/repos/sonatype/nexus-public/tags does not contain latest, so below is better but somehow no 3.88.0
+        # API: https://api.github.com/repos/sonatype/nexus-public/tags has rate limit and does not contain latest, so below is better but somehow no 3.88.0
+        #_ver="$(curl -s -L "https://api.github.com/repos/sonatype/nexus-public/tags" | _sortjson | grep '"name"' | sort -Vr | head -n1 | sed -n -E 's/^.+"release-([^"]+).*$/\1/p')"
         #_ver="$(curl -s -I https://github.com/sonatype/nexus-public/releases/latest | sed -n -E '/^location/ s/^location: http.+\/release-([0-9\.-]+).*$/\1/p')"
-        _ver="$(curl -s -L "https://api.github.com/repos/sonatype/nexus-public/tags" | _sortjson | grep '"name"' | sort -Vr | head -n1 | sed -n -E 's/^.+"release-([^"]+).*$/\1/p')"
+        _ver="$(curl -sL "https://help.sonatype.com/en/download-archives---repository-manager-3.html" | grep -oE '3\.[0-9]+\.[0-9]+-[0-9]+' | head -n 1)"
     fi
     [ -z "${_ver}" ] && return 1
     if [ -z "${_port}" ]; then
