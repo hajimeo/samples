@@ -1361,8 +1361,15 @@ function _generatePrompt() {
     echo "If exist, read the ticket journal ${_ticket_json_file} (or .pdf) and the previous investigate result ${_response_md_file}, then report your understanding of the current issue including the date/time of the issue and how you investigate. **No actual investigation yet**."
 }
 
-## zg related
-alias zg-query='zg --preview detail'
+## AI related
+alias rag-query='BASE_DIR="/Users/hosako/Documents/sonatype" DB_PATH="/Users/hosako/Documents/sonatype/.lancedb" npx mcp-local-rag query'
+function zg-query() {
+    local _dir="/Users/hosako/Documents/sonatype"
+    if cd "${_dir}"; then
+        zg --preview detail "$@"
+        cd -
+    fi
+}
 #alias zg-idx-logs='zg index --embedding local/potion-retrieval-32m -g "*.log*" -g "*.json" -g "!_filtered/*"'
 # TODO: add _filtered. Somehow single-quotes didn't work
 #alias zg-idx-cfgs="zg index --embedding local/potion-retrieval-32m -g '*.yml' -g '*.yaml' -g '*.xml' -g '*.json' -g '*.properties'"
@@ -1479,8 +1486,7 @@ function ai_cli() {
     fi
     if [ -z "${_prompt}" ]; then
         _prompt="$(_generatePrompt "${_ticketNo}")
-When you plan and if \"local-rag\" is available, use it to decide the troubleshooting plan. As it could be obsorated, you may need to verify.
-If you find the issue happened on a certain date/time, ask if \"nexus-support-log-analyzer\" should be used to prewarm the logs.
+When you plan and if \"local-rag\" is available, use it to decide the troubleshooting plan from the legacy notes. As it could be out-of-dated, you may need to verify and report any incorrect information.
 Utilise \"subagents\" and display the plan before the actual investigation first."
     fi
     local _local_model="${3:-"${LOCAL_AI_MODEL}"}"

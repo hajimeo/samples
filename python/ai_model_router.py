@@ -52,7 +52,7 @@ def process_with_fallback(user_prompt: str):
     # 4. Fallback Step: Escalating to Claude in the cloud
     print("☁️ Step 2: Escalating task to Claude...")
     claude_response = anthropic_client.messages.create(
-        model="claude-3-5-sonnet-latest",
+        model="claude-sonnet-5-6",
         max_tokens=2048,
         messages=[
             {"role": "user", "content": user_prompt}

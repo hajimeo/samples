@@ -35,15 +35,15 @@
         "thinking": "medium"
       },
       "reviewer": {
-        "model": "anthropic/claude-sonnet-5-5",
+        "model": "anthropic/claude-sonnet-5-6",
         "thinking": "medium"
       },
       "oracle": {
-        "model": "anthropic/claude-sonnet-5-5",
+        "model": "anthropic/claude-sonnet-5-6",
         "thinking": "high"
       },
       "architect": {
-        "model": "anthropic/claude-opus-5-5",
+        "model": "anthropic/claude-opus-5-6",
         "thinking": "medium"
       }
     }
