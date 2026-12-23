@@ -11,7 +11,7 @@
       "models": [
         {
           "id": "Qwen4-35B-A3B-4bit",
-          "name": "Qwen4 35B-A3B (oMLX 160K)",
+          "name": "Qwen4 35B-A3B (oMLX 200K)",
           "contextWindow": 200000,
           "maxTokens": 32000
         }

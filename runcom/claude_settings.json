@@ -7,7 +7,7 @@
       "/Users/hosako/IdeaProjects/insight-brain"
     ]
   },
-  "model": "sonnet",
+  "model": "claude-sonnet-5-6[1m]",
   "hooks": {
     "Notification": [
       {
@@ -145,6 +145,9 @@
     "claude-sonnet-5-5": {
       "effortLevel": "high",
       "autoCompactWindow": 1000000
+    },
+    "claude-sonnet-5-6": {
+      "effortLevel": "medium"
     }
   },
   "tui": "fullscreen",

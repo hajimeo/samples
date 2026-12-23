@@ -1,6 +1,6 @@
 {
   "defaultProvider": "omlx",
-  "defaultModel": "Qwen4-35B-A3B-4bit",
+  "defaultModel": "Inkling-2-Mini-oQ4e-mtp",
   "defaultThinkingLevel": "medium",
   "lastChangelogVersion": "1.10.0",
   "theme": "dark",
@@ -21,7 +21,7 @@
   },
   "subagents": {
     "defaultProvider": "omlx",
-    "defaultModel": "Qwen4-35B-A3B-4bit",
+    "defaultModel": "Inkling-2-Mini-oQ4e-mtp",
     "defaultThinking": "medium",
     "maxThinking": "high",
     "maxConcurrency": 3,
@@ -31,16 +31,16 @@
         "thinking": "low"
       },
       "worker": {
-        "model": "omlx/Qwen4-35B-A3B-4bit",
+        "model": "omlx/Inkling-2-Mini-oQ4e-mtp",
         "thinking": "medium"
       },
       "reviewer": {
         "model": "anthropic/claude-sonnet-5-6",
-        "thinking": "medium"
+        "thinking": "low"
       },
       "oracle": {
         "model": "anthropic/claude-sonnet-5-6",
-        "thinking": "high"
+        "thinking": "medium"
       },
       "architect": {
         "model": "anthropic/claude-opus-5-6",
@@ -50,7 +50,7 @@
   },
   "extensionChangelogVersions": {
     "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.91.0",
-    "{\"source\":\"npm:@gotgenes/pi-permission-system\",\"scope\":\"user\"}": "54.1.0"
+    "{\"source\":\"npm:@gotgenes/pi-permission-system\",\"scope\":\"user\"}": "57.0.0"
   },
   "radiusIntroShown": true
 }
