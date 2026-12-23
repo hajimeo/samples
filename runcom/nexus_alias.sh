@@ -1486,8 +1486,8 @@ function ai_cli() {
     fi
     if [ -z "${_prompt}" ]; then
         _prompt="$(_generatePrompt "${_ticketNo}")
-When you plan and if \"local-rag\" is available, use it to decide the troubleshooting plan from the legacy notes. As it could be out-of-dated, you may need to verify and report any incorrect information.
-Utilise \"subagents\" and display the plan before the actual investigation first."
+After understanding the current status/issue, when you plan the next action, if \"local-rag\" MCP is available, use it to find any reusable knowledge. This could be outdated, so you may need to review if this knowledge is used during the troubleshooting.
+Also, propose the \"subagents\" plan if utilising subagents helps to investigate the issue more efficiently."
     fi
     local _local_model="${3:-"${LOCAL_AI_MODEL}"}"
     local _ai_provider="${4:-"${LOCAL_AI_PROVIDER}"}"   # mirai or mirai-local
@@ -1496,7 +1496,7 @@ Utilise \"subagents\" and display the plan before the actual investigation first
     #if type goose &>/dev/null; then # && curl -s -f --max-time 1 -o /dev/null "${AI_LOCAL_URL_BASE}"
     if type pi &>/dev/null; then # && curl -s -f --max-time 1 -o /dev/null "${AI_LOCAL_URL_BASE}"
         # NOTE: require 'pi install npm:@rolemodel/pi-omlx' for autodiscovery of local AI model
-        _ai_cmd="pi"
+        _ai_cmd="PI_WEB_TELEMETRY=0 DO_NOT_TRACK=1 PI_TELEMETRY=0 pi"
         if [ -n "${_local_model}" ]; then
             if [ -n "${_ai_provider}" ]; then
                 _local_model="${_ai_provider%/}/${_local_model}"
