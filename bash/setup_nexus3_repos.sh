@@ -743,6 +743,7 @@ function _populate_docker_proxy_oras() {
 }
 
 #_populate_docker_hosted_oras "" "18181" &>${_TMP%/}/_populate_docker_hosted_oras.out &
+#_populate_docker_hosted_oras "" "$(_get_docker_hostname):8081/oci-hosted"
 function _populate_docker_hosted_oras() {
     local _tag_to="${1}"
     local _host_port="${2}"
@@ -866,6 +867,44 @@ function _docker_build() {
     if [ ${_rc} -ne 0 ]; then
         _log "ERROR" "'${_cmd} build --rm -t ${_tag_to} .' failed (${_rc}, ${_TMP%/}/$(basename "${_build_dir}"))"
         return ${_rc}
+    fi
+}
+
+function f_setup_oci() {
+    local __doc__="Create OCI proxy/hosted/group repositories with dummy data"
+    local _prefix="${1:-"oci"}"
+    local _bs_name="${2:-"${r_BLOBSTORE_NAME:-"${_BLOBTORE_NAME}"}"}"
+    local _ds_name="${3:-"${r_DATASTORE_NAME:-"${_DATASTORE_NAME}"}"}"
+    local _source_nexus_url="${4:-"${r_SOURCE_NEXUS_URL:-"${_SOURCE_NEXUS_URL}"}"}"
+    [ -z "${_bs_name}" ] && _bs_name="$(_get_blobstore_name)"
+    [ -z "${_ds_name}" ] && _ds_name="$(_get_datastore_name)"
+    local _extra_sto_opt="$(_get_extra_sto_opt "${_ds_name}")"
+
+    local _realms="$(f_api "/service/rest/v1/security/realms/active")"
+    if [ -n "${_realms}" ] && ! echo "${_realms}" | grep -q -w "OciBearerToken"; then
+        _realms="$(echo "${_realms}" | sed 's/\]/,"OciBearerToken"\]/')"
+        _log "INFO" "OCI Bearer Token is not active. Adding ..."
+        f_put_realms "OciBearerToken" || return $?
+    fi
+
+    # If no xxxx-proxy, create it
+    if ! _is_repo_available "${_prefix}-proxy"; then
+        # "httpPort":18178 - 18179
+        # https://issues.sonatype.org/browse/NEXUS-26642 contentMaxAge -1
+        # TODO: ,"dockerProxy":{"indexType":"HUB","cacheForeignLayers":false,"useTrustStoreForIndexAccess":false}
+        _apiS '{"action":"coreui_Repository","method":"create","data":[{"attributes":{"oci":{"pathEnabled":"true","forceBasicAuth":false},"proxy":{"remoteUrl":"https://registry-1.docker.io","contentMaxAge":-1,"metadataMaxAge":1440},"httpclient":{"blocked":false,"autoBlock":true,"connection":{"useTrustStore":false}},"storage":{"blobStoreName":"'${_bs_name}'","strictContentTypeValidation":true'${_extra_sto_opt}'},"negativeCache":{"enabled":true,"timeToLive":1440},"cleanup":{"policyName":[]}},"name":"'${_prefix}'-proxy","format":"","type":"","url":"","online":true,"routingRuleId":"","authEnabled":false,"httpRequestSettings":false,"recipe":"oci-proxy"}],"type":"rpc"}' || return $?
+    fi
+
+    # If no xxxx-hosted, create it
+    if ! _is_repo_available "${_prefix}-hosted"; then
+        # Using "httpPort":18181 - 18182,
+        _apiS '{"action":"coreui_Repository","method":"create","data":[{"attributes":{"oci":{"pathEnabled":"true","forceBasicAuth":true},"storage":{"blobStoreName":"'${_bs_name}'","writePolicy":"ALLOW","strictContentTypeValidation":true'${_extra_sto_opt}'},"cleanup":{"policyName":[]}},"name":"'${_prefix}'-hosted","format":"","type":"","url":"","online":true,"recipe":"oci-hosted"}],"type":"rpc"}' || return $?
+    fi
+
+    # If no xxxx-group, create it
+    if ! _is_repo_available "${_prefix}-group"; then
+        # Using "httpPort":4999, httpsPort: 15000
+        _apiS '{"action":"coreui_Repository","method":"create","data":[{"attributes":{"oci":{"pathEnabled":"true","forceBasicAuth":true},"storage":{"blobStoreName":"'${_bs_name}'","strictContentTypeValidation":true'${_extra_sto_opt}'},"group":{"groupWriteMember":"'${_prefix}'-hosted","memberNames":["'${_prefix}'-hosted","'${_prefix}'-proxy"]}},"name":"'${_prefix}'-group","format":"","type":"","url":"","online":true,"recipe":"oci-group"}],"type":"rpc"}' || return $?
     fi
 }
 
@@ -2945,8 +2984,9 @@ function f_create_csel() {
 function f_create_testuser() {
     local __doc__="Create/add a test user with a test role"
     local _userid="${1:-"testuser"}"
-    local _privs="${2-"\"nx-repository-view-*-*-add\",\"nx-repository-view-*-*-browse\",\"nx-repository-view-*-*-edit\",\"nx-repository-view-*-*-read\",\"nx-repository-view-*-*-delete\",\"nx-search-read\",\"nx-component-upload\",\"nx-usertoken-current\",\"nx-apikey-all\",\"nx-tags-all\""}"
-    local _role="${3}"
+    local _password="${2:-"${_userid}123"}"
+    local _privs="${3-"\"nx-repository-view-*-*-add\",\"nx-repository-view-*-*-browse\",\"nx-repository-view-*-*-edit\",\"nx-repository-view-*-*-read\",\"nx-repository-view-*-*-delete\",\"nx-search-read\",\"nx-component-upload\",\"nx-usertoken-current\",\"nx-apikey-all\",\"nx-tags-all\""}"
+    local _role="${4}"
     # NOTE: nx-usertoken-current does not work with OSS because no User Token.
     #       nx-apikey-all is needed for Nuget AP key.
     if [ -n "${_privs}" ]; then
@@ -2956,7 +2996,7 @@ function f_create_testuser() {
         fi
         f_api "/service/rest/v1/security/roles" "{\"id\":\"${_role}\",\"name\":\"${_role} name\",\"description\":\"${_role} desc\",\"privileges\":[${_privs}],\"roles\":[]}" # may fail with 400 if already exists
     fi
-    _apiS '{"action":"coreui_User","method":"create","data":[{"userId":"'${_userid}'","version":"","firstName":"test","lastName":"user","email":"'${_userid}'@example.com","status":"active","roles":["'${_role:-"nx-anonymous"}'"],"password":"'${_userid}'"}],"type":"rpc"}'
+    _apiS '{"action":"coreui_User","method":"create","data":[{"userId":"'${_userid}'","version":"","firstName":"test","lastName":"user","email":"'${_userid}'@example.com","status":"active","roles":["'${_role:-"nx-anonymous"}'"],"password":"'${_password}'"}],"type":"rpc"}'
 }
 
 function f_setup_https() {
@@ -5136,7 +5176,7 @@ function f_h2_console() {
     local _port="${1:-"8282"}"
     local _baseDir="${2}"
     local _h2_jar="${3}"
-    local _h2_ver="${4:-"${_H2_VER:-"2.3.232"}"}"   #2.4.240
+    local _h2_ver="${4:-"${_H2_VER:-"2.4.240"}"}"   #2.3.232
     # NXRM3
     #Save Settings: Generic H2 (Embedded)
     #Driver: org.h2.Driver
@@ -5165,8 +5205,10 @@ function f_h2_console() {
     fi
     local _java="java"  # In case needs to change to java 8 / java 17
     [ -n "${JAVA_HOME}" ] && _java="${JAVA_HOME%/}/bin/java"
-    _log "INFO" "Starting H2 Console from \"${_baseDir}\" on http://localhost:${_webPort}/ ..."
+    _log "INFO" "Starting \"${_java} -cp ${_h2_jar} org.h2.tools.Server\" \"${_baseDir}\" on http://localhost:${_webPort}/ ..."
     ${_java} -cp ${_h2_jar} org.h2.tools.Server -webPort ${_port} -baseDir "${_baseDir}" -webAllowOthers -tcpAllowOthers -pgAllowOthers
+    # NOTE: to try opening a large file, use the below with large Xmx and from fast drive
+    # org.h2.tools.Shell -url "jdbc:h2:file:./nexus;ACCESS_MODE_DATA=r;FILE_LOCK=NO;DB_CLOSE_DELAY=-1" -user "" -password ""
 }
 
 # f_set_log_level "root"
@@ -5517,7 +5559,7 @@ main() {
     f_create_csel &>/dev/null  # it's OK if this fails
     _log "INFO" "Creating 'testuser' if it hasn't been created."
     f_create_testuser &>/dev/null
-    #f_create_testuser "testuser" "\"csel-test-priv\"" "test-role"
+    #f_create_testuser "testuser" "" "\"csel-test-priv\"" "test-role"
 
     if _isYes "${r_NEXUS_CLIENT_INSTALL}"; then
         _log "INFO" "Installing a client container ..."
