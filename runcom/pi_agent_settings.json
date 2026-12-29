@@ -36,12 +36,9 @@
         "thinking": "low"
       },
       "oracle": {
-        "model": "anthropic/claude-sonnet-5-6",
-        "thinking": "medium"
-      },
-      "architect": {
         "model": "anthropic/claude-opus-5-5",
-        "thinking": "low"
+        "thinking": "medium",
+        "defaultContext": "fresh"
       }
     }
   },
