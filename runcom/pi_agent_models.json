@@ -3,6 +3,24 @@
     "anthropic": {
       "baseUrl": "https://llm.sonatype.com"
     },
+    "splash": {
+      "baseUrl": "http://169.254.20.20:8001/v1",
+      "api": "openai-completions",
+      "apiKey": "admin123",
+      "compat": {
+        "supportsDeveloperRole": false,
+        "supportsReasoningEffort": true
+      },
+      "models": [
+        {
+          "id": "meta-models/Muse-Glimmer-1.5-30B-GGUF:INT4-Q4_K",
+          "reasoning": true,
+          "input": ["text", "image"],
+          "contextWindow": 262144,
+          "maxTokens": 32768
+        }
+      ]
+    },
     "omlx": {
       "baseUrl": "http://169.254.20.20:8000/v1",
       "api": "openai-completions",
