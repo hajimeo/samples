@@ -32,6 +32,7 @@
 #   echo -n | openssl s_client -connect certs.godaddy.com:443 -servername certs.godaddy.com -showcerts
 #   keytool -printcert -file server.pem | grep -o -E 'SHA256:.+'
 #   keytool -printcert -file rootCA.pem | grep -o -E 'SHA256:.+' # to compare with server.pem
+#   "C:\NexusIQ\jdk-21_windows-x64_bin\jdk-21.0.9\bin\keytool.exe" -printcert -sslserver LDAPS.SERVER.ORG:636
 
 
 # port number used by a test web server
