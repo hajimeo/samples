@@ -262,6 +262,9 @@ function h2-console() {
             _sfx="_v232"
         elif [[ "${_ver}" =~ 240$ ]]; then
             _sfx="_v240"
+        elif [[ "${_ver}" =~ nexus.mv.db ]]; then
+            _sfx="_v240"
+            _ver=""
         else
             _ver=""
         fi
@@ -1115,7 +1118,7 @@ function cleanOldDBs() {
     #${_find} ${_test_dir%/}/* -type d -mtime +2 -empty -print -delete
     echo "# DELETE statements for Not updated databases and above databases:" >&2
     #psql -d template1 -tAc "SELECT 'DROP DATABASE '||datname||';    -- '||pg_database_size(datname)||' bytes' FROM pg_stat_database WHERE datname NOT IN ('', 'template0', 'template1', 'postgres', CURRENT_USER) AND stats_reset < (now() - interval '60 days') ORDER BY stats_reset"
-    psql -d template1 -tAc "SELECT 'DROP DATABASE \"'||datname||'\";    -- '||pg_database_size(datname)||' bytes' FROM pg_stat_database WHERE datname ilike 'to_be_deleted_%' ORDER BY datname"
+    psql -d template1 -tAc "SELECT 'DROP DATABASE \"'||datname||'\";    -- '||pg_database_size(datname)||' bytes' FROM pg_stat_database WHERE datname ilike 'to_be_deleted_%' ORDER BY datname" | tee ${_test_dir%/}/to_be_deleted_dbs.sql
     #psql -tAc "SELECT datname FROM pg_database WHERE datname LIKE 'to_be_deleted_%'" | while read -r _db; do psql -d template1 -c "DROP DATABASE ${_db}" || break; done
     echo "" >&2
     echo "# Top 10 large databases" >&2
@@ -1178,6 +1181,32 @@ for path in glob.glob("'${gd_backup_dir%/}'/gdocs_stared/**/*.md", recursive=Tru
         with open(path, "w", encoding="utf-8") as f:
             f.write(cleaned)
 '
+}
+
+function updateLocalIndex() {
+    local gd_backup_dir="${1:-"$HOME/Documents/sonatype"}"
+
+    if type zg &>/dev/null && zg --server status | grep -q -w 'ready'; then
+        cd "${gd_backup_dir}" || return $?
+        # Somehow -T pdf does not work.
+        echo "# Running zg --index on ${gd_backup_dir} ..." >&2
+        zg --index --glob '!**/*.pdf' --embedding local/potion-retrieval-32m
+        local _rc=$?
+        cd - &>/dev/null
+        if [ ${_rc} -ne 0 ]; then
+            echo "# ERROR: 'zg --index' on ${gd_backup_dir} failed with exit code ${_rc}" >&2
+            #return ${_rc}
+        fi
+    else
+        echo "# WARN: zg is not ready. Skipping 'zg --index' for ${gd_backup_dir} ..." >&2
+    fi
+
+    if [ -d "${gd_backup_dir}/.lancedb" ]; then
+        echo "# Syncing ${gd_backup_dir} to local RAG database ..." >&2
+        BASE_DIR="${gd_backup_dir}" DB_PATH="${gd_backup_dir}/.lancedb" IGNORE_PATHS='["AGENTS.md", "**/*.pdf", ".lancedb/**"]' npx mcp-local-rag sync "${gd_backup_dir}"
+    else
+        echo "# WARN: No local RAG database found in ${gd_backup_dir}. Skipping local RAG sync." >&2
+    fi
 }
 
 #_RSYNC_DRY_RUN=Y syncGitReposWithRemotePC
@@ -1765,13 +1794,21 @@ function startCommonUtils() {
         # If ttyd is not running on port 7681, then start it
         local _ttyd_pid="$(lsof -ti:7681 -s TCP:LISTEN)"
         if [ -n "${_ttyd_pid}" ]; then
-            echo "# Port 7681 is used by PID ${_ttyd_pid}. Skipping ttyd service start." >&2
-        else
-            echo "# Starting ttyd on port 7681 with $HOME/IdeaProjects/work/bash/ttyd-entry.sh ..." >&2
-            ttyd -i lo0 -p 7681 -W -a $HOME/IdeaProjects/work/bash/ttyd-entry.sh &>/tmp/ttyd.log &
-            sleep 1
-            tail /tmp/ttyd.log
+            echo "# Port 7681 is used by PID ${_ttyd_pid}. Killing this PID to restart ttyd ... ..." >&2
+            sleep 3
+            kill ${_ttyd_pid}
+            sleep 3
+            # Check if the process is still running and kill it forcefully if needed
+            if ps -p ${_ttyd_pid} > /dev/null 2>&1; then
+                echo "# PID ${_ttyd_pid} is still running. Killing it forcefully .." >&2
+                kill -9 ${_ttyd_pid}
+                sleep 2
+            fi
         fi
+        echo "# Starting ttyd on port 7681 with $HOME/IdeaProjects/work/bash/ttyd-entry.sh ." >&2
+        ttyd -i lo0 -p 7681 -W -a $HOME/IdeaProjects/work/bash/ttyd-entry.sh &>/tmp/ttyd.log &
+        sleep 1
+        tail /tmp/ttyd.log
     else
         echo "# WARN: ttyd command not found or $HOME/IdeaProjects/work/bash/ttyd-entry.sh is missing. Skipping ttyd service start." >&2
     fi
@@ -1812,13 +1849,13 @@ function startCommonUtils() {
         sleep 1
     fi
 
-    local _should_updage_zg="n"
+    local _should_update_zg="n"
     if type gDrivePull &>/dev/null; then
         echo "# Starting gDrivePull" >&2
         local gd_backup_dir="$HOME/Documents/sonatype"
         if gDrivePull "$gd_backup_dir"; then
             echo "# gDrivePull completed successfully." >&2
-            _should_updage_zg="y"
+            _should_update_zg="y"
         else
             echo "# ERROR: gDrivePull failed. Skipping zg indexing." >&2
         fi
@@ -1913,32 +1950,43 @@ function startCommonUtils() {
         #    open-webui serve --host 127.0.0.1 --port 48080 &>/tmp/open-webui.log &
         #fi
 
-        if [[ "${_should_updage_zg}" =~ ^[yY] ]] && [ -d "${gd_backup_dir}" ]; then
-            if type zg &>/dev/null && zg --server status | grep -q -w 'ready'; then
-                cd "${gd_backup_dir}" || return $?
-                # Somehow -T pdf does not work.
-                echo "# Running zg --index on ${gd_backup_dir} ..." >&2
-                zg --index --glob '!**/*.pdf' --embedding local/potion-retrieval-32m
-                local _rc=$?
-                cd - &>/dev/null
-                if [ ${_rc} -ne 0 ]; then
-                    echo "# ERROR: 'zg --index' on ${gd_backup_dir} failed with exit code ${_rc}" >&2
-                    return ${_rc}
-                fi
-            else
-                echo "# WARN: zg is not ready. Skipping 'zg --index' for ${gd_backup_dir} ..." >&2
-            fi
-
-            if [ -d "${gd_backup_dir}/.lancedb" ]; then
-                echo "# Syncing ${gd_backup_dir} to local RAG database ..." >&2
-                BASE_DIR="${gd_backup_dir}" DB_PATH="${gd_backup_dir}/.lancedb" IGNORE_PATHS='["AGENTS.md", "**/*.pdf", ".lancedb/**"]' npx mcp-local-rag sync "${gd_backup_dir}"
-            else
-                echo "# WARN: No local RAG database found in ${gd_backup_dir}. Skipping local RAG sync." >&2
-            fi
+        if [[ "${_should_update_zg}" =~ ^[yY] ]] && [ -d "${gd_backup_dir}" ]; then
+            updateLocalIndex "${gd_backup_dir}" || echo "# WARN: updateLocalIndex failed." >&2
         fi
     fi
 
-    echo "--------------------------------" >&2
+    # Delete /tmp/update_commands.last if older than 1 day, so that next time it will update commands
+    find /tmp -name 'update_commands*.last' -mtime +1 -delete
+    if [ ! -f /tmp/update_commands_codex.last ]; then
+        echo "# Updating frequently updated commands ..." >&2
+        if type codex &>/dev/null; then
+            echo "# Updating codex commands ..." >&2
+            codex update && touch /tmp/update_commands_codex.last
+        fi
+    fi
+    if [ ! -f /tmp/update_commands_claude.last ]; then
+        if type claude &>/dev/null; then
+            echo "# Updating claude commands ..." >&2
+            claude update && touch /tmp/update_commands_claude.last
+        fi
+    fi
+    if [ ! -f /tmp/update_commands_pi.last ]; then
+        if type pi &>/dev/null; then
+            echo "# Updating pi commands ..." >&2
+            pi update && touch /tmp/update_commands_pi.last
+            pi update --extensions #&& touch /tmp/update_commands_pi.last
+        fi
+    fi
+
+    if [ -s "$HOME/IdeaProjects/samples/python/ai_agent_daily_usage.py" ]; then
+        echo "#--------------------------------" >&2
+        echo "# Running ai_agent_daily_usage.py for yesterday ..." >&2
+        python3 "$HOME/IdeaProjects/samples/python/ai_agent_daily_usage.py" --yesterday
+        echo "#--------------------------------" >&2
+        echo "" >&2
+    fi
+
+    echo "#--------------------------------" >&2
     echo "# Deleting misc logs ..." >&2
     # TODO: Daily log cleanup
     # Delete older than 1 day files from $HOME/iTerm2 and $HOME/.pi/agent/extensions/pi-permission-system/logs
@@ -1952,32 +2000,5 @@ function startCommonUtils() {
     find $HOME/.claude/projects -type f -mtime +45 -delete
     find $HOME/.claude/projects -mindepth 1 -type d -empty -delete
     du -sh $HOME/.claude/projects
-    echo "--------------------------------" >&2
-
-
-    # Delete /tmp/update_commands.last if older than 1 day, so that next time it will update commands
-    find /tmp/update_commands.last -mtime +1 -delete
-    if [ ! -f /tmp/update_commands.last ]; then
-        local _was_failed=false
-        echo "# Updating frequently updated commands ..." >&2
-        if type codex &>/dev/null; then
-            echo "# Updating codex commands ..." >&2
-            codex update || _was_failed=true
-        fi
-        if type claude &>/dev/null; then
-            echo "# Updating claude commands ..." >&2
-            claude update || _was_failed=true
-        fi
-        if type pi &>/dev/null; then
-            echo "# Updating pi commands ..." >&2
-            pi update || _was_failed=true
-            pi update --extensions || _was_failed=true
-        fi
-        # Somehow this is not working. Probably some command returns non-zero exit code even if it succeeds. So, not checking return code for now.
-        #if ${_was_failed}; then
-        #    echo "# WARN: Some commands failed to update. Not updating /tmp/update_commands.last." >&2
-        #else
-            date | tee /tmp/update_commands.last
-        #fi
-    fi
+    echo "#--------------------------------" >&2
 }
