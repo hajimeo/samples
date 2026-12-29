@@ -148,7 +148,7 @@ if [ "$(uname)" = "Darwin" ]; then
         # To stop, docker-machine start default, then open a new shell
     fi
 
-    export DOCKER_DEFAULT_PLATFORM="linux/amd64"
+    #export DOCKER_DEFAULT_PLATFORM="linux/amd64"	# this cause segment fault with 'ssk docker'
 fi
 
 # NOTE: sdkman may setup GROOVY_HOME
