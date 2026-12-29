@@ -7,7 +7,7 @@
       "/Users/hosako/IdeaProjects/insight-brain"
     ]
   },
-  "model": "claude-sonnet-5-6[1m]",
+  "model": "sonnet",
   "hooks": {
     "Notification": [
       {
