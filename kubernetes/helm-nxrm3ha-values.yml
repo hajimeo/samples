@@ -4,8 +4,8 @@
 # LIMITATION:
 #   Can't (or need to be careful) use special characters such as double-quotes and dollar mark.
 
-#$ export NAME_SPACE="nexusrepo" RELEASE_NAME="nxrm3ha" ADMIN_PWD="admin123" LICENSE_B64="$(base64 -i $HOME/share/sonatype/sonatype-license.lic)" SHARE_DIR="$HOME/share/sonatype/${RELEASE_NAME}-nfs" HOST_IP="192.168.4.141"
-#$ export DB_SERVER="${HOST_IP}" DB_USER="nxrm3ha" DB_PWD="nxrm3ha" DB_NAME="nxrm3helmha" NFS_SERVER="${HOST_IP}"
+#$ export NAME_SPACE="nexusrepo" RELEASE_NAME="nxrm3ha" ADMIN_PWD="admin123" LICENSE_B64="$(base64 -i $HOME/share/sonatype/sonatype-license.lic)" HOST_IP="host.docker.internal"
+#$ export SHARE_DIR="$HOME/share/sonatype/${RELEASE_NAME}-nfs" DB_SERVER="${HOST_IP}" DB_USER="nxrm3ha" DB_PWD="nxrm3ha" DB_NAME="nxrm3helmha" NFS_SERVER="${HOST_IP}"
 # NOTE: make sure to update pg_hba.conf to allow connections from the Kubernetes cluster nodes (e.g. 'host nxrm3helmha nxrm3ha 0.0.0.0/0 scram-sha-256')
 #       CREATE USER nxrm3ha WITH PASSWORD 'nxrm3ha';
 #       CREATE DATABASE nxrm3helmha OWNER nxrm3ha;
@@ -15,14 +15,15 @@
 ## Most likely only once setups
 #$ kubectl create namespace ${NAME_SPACE}
 ### https://github.com/sonatype/nxrm3-ha-repository/blob/main/nxrm-ha/README.md#configuration-for-dynamic-persistent-volume-provisioning-2
-#$ helm install nfs-subdir-external-provisioner nfs-subdir-external-provisioner/nfs-subdir-external-provisioner --set nfs.server=${NFS_SERVER} --set nfs.path=${SHARE_DIR} --set storageClass.create=true
+#$ #helm repo add csi-driver-nfs https://raw.githubusercontent.com/kubernetes-csi/csi-driver-nfs/master/charts
+#$ #helm install csi-driver-nfs csi-driver-nfs/csi-driver-nfs --namespace kube-system
+#$ helm upgrade -i nfs-subdir-external-provisioner nfs-subdir-external-provisioner/nfs-subdir-external-provisioner --set nfs.server=${NFS_SERVER} --set nfs.path=${SHARE_DIR} --set storageClass.create=true
 ### Setting up NFS PV and PVC (used in `additionalVolumes`)
 #$ eval "echo \"$(cat ./k8s-nfs-pv-pvc-tmpl.yaml | grep -v '^\s*#')\"" > ./${RELEASE_NAME}-nfs-pv-pvc.yaml
 #$ kubectl apply -f ./${RELEASE_NAME}-nfs-pv-pvc.yaml -n ${NAME_SPACE}
 
 ## Adding sonatype helm repo (and search for versions to confirm)
 #$ helm repo add sonatype-helm https://sonatype.github.io/helm3-charts/
-#$ helm search repo sonatype-helm/nxrm-ha --versions | head
 
 # Install / reinstall / upgrade:
 #$ helm repo update sonatype-helm && helm search repo sonatype-helm/nxrm-ha --versions | head
@@ -49,11 +50,11 @@ statefulset:
   name: nxrm-statefulset
   serviceName: nxrm-statefulset-service
   replicaCount: 1
-  hostAliases:
-   - ip: "${HOST_IP}"
-     hostnames:
-     - "nxiqha-k8s.standalone.localdomain"
-     - "nxiqha-admin-k8s.standalone.localdomain"
+  #hostAliases:
+  # - ip: "${HOST_IP}"
+  #   hostnames:
+  #   - "nxiqha-k8s.standalone.localdomain"
+  #   - "nxiqha-admin-k8s.standalone.localdomain"
   clustered: true
   additionalVolumeMounts:
     - name: nexus-deploy-volume
@@ -128,7 +129,7 @@ pvc:
 #  existingClaim: nexushelmha-nfs-pv-claim
 # Check the value of `kubectl get sc`
 storageClass:
-  enabled: false      # This is intentional
+  enabled: false      # 'true' will create a new storage class and causes "already exists" error
   name: nfs-client
 
 service:  #Nexus Repo NodePort Service
