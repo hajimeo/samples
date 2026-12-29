@@ -56,8 +56,10 @@ JAVA_OPTIONS="${JAVA_OPTIONS} -XX:MaxDirectMemorySize=1g -Djdk.nio.maxCachedBuff
 #JAVA_OPTIONS="${JAVA_OPTIONS} -Dinsight.threads.monitor=3"
 
 JAR_FILE="$(find -L "${NEXUS_IQ_SERVER_HOME%/}" -maxdepth 3 -type f -name 'insight-brain-service*.jar' -o -name 'nexus-iq-server*.jar' 2>/dev/null | sort -V | tail -n1)"
-CONFIG_FILE="$(find -L "${NEXUS_IQ_SERVER_HOME%/}" -maxdepth 3 -type f -name 'config.yml' 2>/dev/null | sort -V | tail -n1)"
-
+CONFIG_FILE="${NEXUS_IQ_SERVER_HOME%/}/config.yml"
+if [ ! -s "${CONFIG_FILE}" ]; then
+    CONFIG_FILE="$(find -L "${NEXUS_IQ_SERVER_HOME%/}" -maxdepth 3 -type f -name 'config.yml' 2>/dev/null | sort -V | tail -n1)"
+fi
 chmod a+w /tmp/nexus_iq_server.out /tmp/nexus_iq_server.err &>/dev/null
 mkdir -p ${NEXUS_IQ_SERVER_HOM%/E}/log &>/dev/null
 
