@@ -7,8 +7,17 @@
 # Currently everytime the Mac sleeps, some services can't be reached until restarted
 # If this hostname:8000 and :11435 are not reachable, then restart the services below
 _BRIDGE_IP="$(ipconfig getifaddr bridge0)"
-if type /opt/homebrew/bin/omlx &>/dev/null; then
-    if ! curl -sf -m5 -o/dev/null http://${_BRIDGE_IP}:8000/v1/models -H "Authorization: Bearer admin123"; then
+_AI_API_KEY="admin123"
+if type /opt/homebrew/bin/splash &>/dev/null; then
+    if ! curl -sf -m5 -o/dev/null http://${_BRIDGE_IP}:8001/v1/models -H "Authorization: Bearer ${_AI_API_KEY}"; then
+        echo "# Restarting splash on $(hostname) because ${_BRIDGE_IP}:8001 is not reachable" >&2; sleep 2
+        killall splash
+        SPLASH_API_KEY="${_AI_API_KEY}" /opt/homebrew/bin/splash serve --model meta-models/Muse-Glimmer-1.5-30B-GGUF:INT4-Q4_K --kv-format q4_gs32_zpf16 --default-reasoning-effort low --host 0.0.0.0 --port 8001 --allowed-host m5mac --max-memory 26G --idle-release 120m &> /tmp/splash.log &
+        sleep 2
+        tail -n 20 /tmp/splash.log
+    fi
+elif type /opt/homebrew/bin/omlx &>/dev/null; then
+    if ! curl -sf -m5 -o/dev/null http://${_BRIDGE_IP}:8000/v1/models -H "Authorization: Bearer ${_AI_API_KEY}"; then
         echo "# Restarting omlx on $(hostname) because ${_BRIDGE_IP}:8000 is not reachable" >&2; sleep 2
         /opt/homebrew/bin/brew services restart omlx
     fi
