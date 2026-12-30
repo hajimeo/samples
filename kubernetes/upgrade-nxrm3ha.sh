@@ -33,5 +33,5 @@ sleep 10
 eval "echo \"$(cat ${VALUES_YAML} | grep -v '^\s*#')\"" > /tmp/${RELEASE_NAME}_values.yaml
 helm upgrade -i ${RELEASE_NAME} ${HELM_REPO}/nxrm-ha -f /tmp/${RELEASE_NAME}_values.yaml -n ${NAME_SPACE} \
     --set-file secret.nexusSecret.secretKeyfile=${SECRET_KEYFILE} \
-    ${DRY_RUN:+--dry-run --debug}
+    ${DRY_RUN:+--dry-run=server --debug}
 

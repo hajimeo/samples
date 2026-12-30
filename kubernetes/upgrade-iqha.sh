@@ -24,4 +24,4 @@ kubectl wait -n ${NAME_SPACE} --for=delete pod -l name=${RELEASE_NAME}-iq-server
 
 sleep 3
 
-helm upgrade -i ${RELEASE_NAME} ${HELM_REPO}/nexus-iq-server-ha -f ${VALUES_YAML} -n ${NAME_SPACE} ${DRY_RUN:+--dry-run --debug}
+helm upgrade -i ${RELEASE_NAME} ${HELM_REPO}/nexus-iq-server-ha -f ${VALUES_YAML} -n ${NAME_SPACE} ${DRY_RUN:+--dry-run=server --debug}

@@ -1,4 +1,4 @@
-# To check the deploy-ing yaml file (basically same as --dry-run)
+# To check the deploy-ing yaml file (basically same as --dry-run=client)
 #$ helm template nxiqha sonatype/nexus-iq-server-ha -f ./helm-nxiqha-values.yml -n sonatype-ha >./helm-nxiqha-deploying.yaml
 
 # To re-install (not from scratch as persistent volumes 'iq-server-pv' remain)
@@ -8,11 +8,11 @@
 # To upgrade:
 #$ helm repo update sonatype-helm && helm search repo sonatype-helm/nexus-iq-server-ha --versions | head
 #$ kubectl scale -n sonatype-ha deployment/nxiqha-iq-server-deployment --replicas=0
-#$ helm upgrade -i nxiqha sonatype-helm/nexus-iq-server-ha -f ./helm-nxiqha-values.yml -n sonatype-ha #--dry-run
+#$ helm upgrade -i nxiqha sonatype-helm/nexus-iq-server-ha -f ./helm-nxiqha-values.yml -n sonatype-ha #--dry-run=server
 
 # Installing from github (eg: older versions due to CLM-28041)
 #$ git -C ~/IdeaProjects/nexus-iq-server-ha pull && git -C ~/IdeaProjects/nexus-iq-server-ha fetch
-#$ helm upgrade --install nxiqha ~/IdeaProjects/nexus-iq-server-ha/chart -f ~/IdeaProjects/samples/kubernetes/helm-nxiqha-values.yml -n sonatype-ha #--version 183.0.0 --dry-run
+#$ helm upgrade --install nxiqha ~/IdeaProjects/nexus-iq-server-ha/chart -f ~/IdeaProjects/samples/kubernetes/helm-nxiqha-values.yml -n sonatype-ha #--version 183.0.0 --dry-run=server
 # NOTE --version uses CHART VERSION not APP VERSION
 
 iq_server:
