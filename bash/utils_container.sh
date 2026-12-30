@@ -290,9 +290,11 @@ function _update_hosts_for_k8s() {
     date >"${__TMP%/}/${FUNCNAME}.last"
 }
 
-# NOTE: If docker-desktop: docker run --rm -it --privileged --pid=host debian nsenter -t 1 -m -u -n -i sh
+# NOTE: (old) If docker-desktop: docker run --rm -it --privileged --pid=host debian nsenter -t 1 -m -u -n -i sh
 #       and check /containers/services/docker/rootfs/
-#       No longer works with m1 mac. If log, $HOME/Library/Containers/com.docker.docker/Data/log/vm/dockerd.log
+#       If docker side log, $HOME/Library/Containers/com.docker.docker/Data/log/vm/dockerd.log
+# NOTE: The above 'nsenter' no longer works with m1 mac. Use 'crictl' instead. For example:
+#       docker exec desktop-control-plane crictl pull --creds "${_NEXUS_SAAS_USER}:${_NEXUS_SAAS_PWD}" support.staging.repo.saas.sonatype.dev/docker-proxy/sonatype/nexus3:latest
 #_CONTAINER_CMD="microk8s ctr containers"
 function _k8s_nsenters() {
     # To run one command to multiple pods

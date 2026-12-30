@@ -1216,8 +1216,8 @@ function f_microk8s() {
     helm3 search repo iq
     helm3 lint <dir/to/Chart.yaml>          # To check formatting
 ### after creating the namespace 'sonatype'
-    helm3 install nxiq helm-sonatype-proxy/nexus-iq-server -n sonatype -f ./helm-iq-values.yml --dry-run
-    helm upgrade nxiq sonatype/nexus-iq-server -n default --version 47.1.0 --reset-values --dry-run
+    helm3 install nxiq helm-sonatype-proxy/nexus-iq-server -n sonatype -f ./helm-iq-values.yml --dry-run=server
+    helm upgrade nxiq sonatype/nexus-iq-server -n default --version 47.1.0 --reset-values --dry-run=server
     helm3 install nxrm3 helm-sonatype-proxy/nexus-repository-manager -n sonatype    #--debug is not so useful
     helm3 uninstall nxrm3 --dry-run         # to delete everything
 ### troubleshooting helm related issue
