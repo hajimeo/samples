@@ -1,0 +1,83 @@
+# Values YAML for Docker Desktop Kubernetes cluster
+# Based on: https://github.com/sonatype/nxrm3-ha-repository/blob/main/nxrm-ha/values.yaml
+# Requirements:
+#  - Environment variables
+#     export NFS_SERVER="host.docker.internal" SHARE_DIR="$HOME/share/sonatype/nfs"
+#     export NAME_SPACE="nexusrepo" RELEASE_NAME="nxrm3ha" LICENSE_B64="$(base64 -i $HOME/share/sonatype/sonatype-license.lic)"
+#     export DB_SERVER="host.docker.internal" DB_USER="${RELEASE_NAME}" DB_PWD="${RELEASE_NAME}" DB_NAME="${RELEASE_NAME}"
+#  - NFSd which allows accessing ${SHARE_DIR} from the Kubernetes cluster nodes
+#  - PostgreSQL with ${DB_USER} and ${DB_NAME} created and accessible from the Kubernetes cluster nodes
+#  - NFS Provisioner and Ingress Controller installed in the Kubernetes cluster
+#  - Because namespaces.nexusNs.enableed=false, manually create the namespace ${NAME_SPACE} first
+#  - PV and PVC created by k8s-nfs-pv-pvc-tmpl.yaml
+#  - hostname in ingress.host resolves to 127.0.0.1
+# How to generate the values YAML:
+#   eval "echo \"$(cat ~/IdeaProjects/samples/kubernetes/helm-nxrm3ha-minimal-values.yml | grep -v '^\s*#')\"" > ${RELEASE_NAME}-values.yaml
+namespaces:
+  nexusNs:
+    enabled: false  # Manually created (to avoid deleted by helm uninstall)
+    name: ${NAME_SPACE}
+statefulset:
+  replicaCount: 1
+  imagePullSecrets:
+    existingSecret:
+      enabled: true
+      name: saas-docker-cred  # Create this secret first
+  container:
+    image:
+      repository: support.staging.repo.saas.sonatype.dev/docker-proxy/sonatype/nexus3
+    resources:
+      requests:
+        cpu: 1
+        memory: '3Gi'
+      limits:
+        cpu: 1
+        memory: '3Gi'
+    env:
+      nexusDBName: '${DB_NAME}'
+      install4jAddVmParams: '-Xms2g -Xmx2g -Dnexus.datastore.nexus.maximumPoolSize=10'
+    additionalEnv:
+      - name: NEXUS_LICENSE_FILE
+        value: '/var/nexus-repo-license/nexus-repo-license.lic'
+  additionalVolumeMounts:
+    - name: nexus-blobs-volume
+      mountPath: /nexus-data/blobs
+  additionalVolumes:
+    - name: nexus-blobs-volume
+      persistentVolumeClaim:
+        claimName: ${RELEASE_NAME}-blobs-nfs-pv-claim
+secret:
+  secretProviderClass: 'secretProviderClass'
+  provider: provider # e.g. aws, azure etc
+  dbSecret:
+    name: 'nxrm-db-secret'
+    enabled: true
+  db:
+    user: '${DB_USER}'
+    userAlias: nxrm-db-user-alias
+    password: '${DB_PWD}'
+    passwordAlias: nxrm-db-password-alias
+    host: '${DB_SERVER}'
+    hostAlias: nxrm-db-host-alias
+  nexusAdmin:
+    name: 'nexusAdminPassword'
+    alias: 'admin-nxrm-password-alias'
+  nexusAdminSecret:
+    enabled: true
+    adminPassword: '${ADMIN_PWD:-admin123}'
+  nexusSecret:
+    enabled: true
+  license:
+    name: nexus-repo-license.lic
+    licenseSecret:
+      enabled: true
+      fileContentsBase64: '${LICENSE_B64}'
+      mountPath: /var/nexus-repo-license
+service:
+  nexus:
+    enabled: true
+ingress:
+  enabled: true
+  defaultRule: true
+  host: nxrm3ha.standalone.localdomain  # Use a hostname resolves to 127.0.0.1
+  ingressClassName: nginx
