@@ -1354,11 +1354,15 @@ function _generatePrompt() {
     if [ -z "${_ticketNo}" ]; then
         _ticketNo="$(guessTicketNo)"
     fi
+    local _current_summary="the current issue including the date/time of the issue"
     if [ -n "${_ticketNo}" ]; then
         _ticket_json_file="./${_ticketNo}.json"
+        if [ -s "./${_ticketNo}_ticket-score.txt" ]; then
+            _current_summary="the current issue which is in ./${_ticketNo}_ticket-score.txt"
+        fi
     fi
     local _response_md_file="./RESPONSE.md"
-    echo "If exist, read the ticket journal ${_ticket_json_file} (or .pdf) and the previous investigate result ${_response_md_file}, then report your understanding of the current issue including the date/time of the issue and how you investigate. **No actual investigation yet**."
+    echo "If exist, read the ticket journal ${_ticket_json_file} (or .pdf) and the previous investigate result ${_response_md_file}, then report your understanding of ${_current_summary} and how you investigate. **No actual investigation yet**."
 }
 
 ## AI related
@@ -1442,14 +1446,15 @@ alias claude-omlx='ANTHROPIC_BASE_URL="http://${REMOTE_AI_HOST}:8000" ANTHROPIC_
 #alias claude-local='ANTHROPIC_AUTH_TOKEN=ollama ANTHROPIC_API_KEY="" ANTHROPIC_BASE_URL="http://localhost:11434" CLAUDE_CODE_MAX_CONTEXT_TOKENS=32768 claude --model gemma4:e4b-mlx'
 function claude-ticket() {
     local _prompt="${1}"
+    local _model="${2:-"${ANTHROPIC_DEFAULT_HAIKU_MODEL}"}"
     if [ -z "${_prompt}" ]; then
         _prompt="$(_generatePrompt)"
     fi
     # Replace '%s' with the ticket number can be guessed
     # How to check models: curl -sf "${ANTHROPIC_BASE_URL%/}/v1/models" -H "Authorization: Bearer ${ANTHROPIC_AUTH_TOKEN}"
-    echo "Running claude-ticket with ${ANTHROPIC_DEFAULT_HAIKU_MODEL} and *High* effort first ..."
+    echo "Running claude-ticket with ${_model} first ..."
     sleep 1
-    claude --model "${ANTHROPIC_DEFAULT_HAIKU_MODEL}" --effort "high" "${_prompt}" || return $?
+    claude --model "${_model}" "${_prompt}" || return $?
 }
 function claude-omlx-ticket() {
     local _prompt="${1}"
@@ -1469,12 +1474,13 @@ function claude-omlx-ticket() {
 # To re-authenticate: codex mcp login atlassian
 function codex-ticket() {
     local _prompt="${1}"
+    local _model="${2:-"gpt-6-luna"}" #gpt-6.2-sol
     if [ -z "${_prompt}" ]; then
         _prompt="$(_generatePrompt)"
     fi
-    echo "Running codex-ticket with *gpt-6-LUNA* (--no-daemon) first ..."
+    echo "Running codex-ticket with *${_model}* (--no-daemon) first ..."
     sleep 1
-    codex -m "gpt-6-luna" --sandbox workspace-write --no-daemon "${_prompt}"
+    codex -m "${_model}" --sandbox workspace-write --no-daemon "${_prompt}"
 }
 
 function ai_cli() {
@@ -1487,7 +1493,7 @@ function ai_cli() {
     if [ -z "${_prompt}" ]; then
         _prompt="$(_generatePrompt "${_ticketNo}")
 After understanding the current status/issue, when you plan the next action, if \"local-rag\" MCP is available, use it to find any reusable knowledge. This could be outdated, so you may need to review if this knowledge is used during the troubleshooting.
-Also, propose the \"subagents\" plan if utilising subagents helps to investigate the issue more efficiently."
+Also, output the \"subagents\" plan if utilising subagents helps to investigate the issue more efficiently."
     fi
     local _local_model="${3:-"${LOCAL_AI_MODEL}"}"
     local _ai_provider="${4:-"${LOCAL_AI_PROVIDER}"}"   # mirai or mirai-local
