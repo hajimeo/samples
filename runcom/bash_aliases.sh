@@ -374,7 +374,7 @@ function kShell() {
     elif [[ "${_pod}" =~ ^(rmha|RMHA) ]]; then
         _pod="$(kPods | grep -m1 'app.kubernetes.io/name=nxrm-ha' | awk '{print $2}')"
     elif [[ "${_pod}" =~ ^(rm|RM) ]]; then
-        _pod="$(kPods | grep -m1 'app=nxrm3pg,pod-template-hash=' | awk '{print $2}')"
+        _pod="$(kPods | grep -m1 'app.kubernetes.io/name=nxrm' | awk '{print $2}')"
     fi
     if [ -z "${_ns}" ]; then
         _ns="$(kubectl get pods -A | grep -E "\s${_pod}\s.+\sRunning\s" | awk '{print $1}')"
@@ -1792,16 +1792,19 @@ function startCommonUtils() {
 
     if type ttyd &>/dev/null && [ -s "$HOME/IdeaProjects/work/bash/ttyd-entry.sh" ]; then
         # If ttyd is not running on port 7681, then start it
-        local _ttyd_pid="$(lsof -ti:7681 -s TCP:LISTEN)"
-        if [ -n "${_ttyd_pid}" ]; then
-            echo "# Port 7681 is used by PID ${_ttyd_pid}. Killing this PID to restart ttyd ... ..." >&2
+        if lsof -i:7681 -s TCP:LISTEN | grep -q '^ttyd'; then
+            echo "# Port 7681 is used by ttyd" >&2
+        else
+            local _pid="$(lsof -ti:7681 -s TCP:LISTEN)"
+            echo "# Port 7681 is used by PID ${_pid}. Killing this PID to restart ttyd ... ..." >&2
             sleep 3
-            kill ${_ttyd_pid}
+            kill ${_pid}
             sleep 3
             # Check if the process is still running and kill it forcefully if needed
-            if ps -p ${_ttyd_pid} > /dev/null 2>&1; then
-                echo "# PID ${_ttyd_pid} is still running. Killing it forcefully .." >&2
-                kill -9 ${_ttyd_pid}
+            if ps -p ${_pid} > /dev/null 2>&1; then
+                echo "# PID ${_pid} is still running. Killing it forcefully ..... .." >&2
+                sleep 5
+                kill -9 ${_pid}
                 sleep 2
             fi
         fi
