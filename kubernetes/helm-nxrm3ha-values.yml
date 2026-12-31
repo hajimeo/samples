@@ -5,7 +5,7 @@
 #   Can't (or need to be careful) use special characters such as double-quotes and dollar mark.
 
 #$ export NAME_SPACE="nexusrepo" RELEASE_NAME="nxrm3ha" ADMIN_PWD="admin123" LICENSE_B64="$(base64 -i $HOME/share/sonatype/sonatype-license.lic)" HOST_IP="host.docker.internal"
-#$ export SHARE_DIR="$HOME/share/sonatype/${RELEASE_NAME}-nfs" DB_SERVER="${HOST_IP}" DB_USER="nxrm3ha" DB_PWD="nxrm3ha" DB_NAME="nxrm3helmha" NFS_SERVER="${HOST_IP}"
+#$ export SHARE_DIR="$HOME/share/sonatype/nfs" DB_SERVER="${HOST_IP}" DB_USER="nxrm3ha" DB_PWD="nxrm3ha" DB_NAME="nxrm3helmha" NFS_SERVER="${HOST_IP}"
 # NOTE: make sure to update pg_hba.conf to allow connections from the Kubernetes cluster nodes (e.g. 'host nxrm3helmha nxrm3ha 0.0.0.0/0 scram-sha-256')
 #       CREATE USER nxrm3ha WITH PASSWORD 'nxrm3ha';
 #       CREATE DATABASE nxrm3helmha OWNER nxrm3ha;
