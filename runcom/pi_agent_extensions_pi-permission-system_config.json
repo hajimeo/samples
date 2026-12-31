@@ -13,6 +13,7 @@
       "gh api *": "allow",
       "git show *": "allow",
       "find *": "allow",
+      "jq *": "allow",
       "rm -rf *": "deny",
       "curl *": "ask",
       "wget *": "ask",

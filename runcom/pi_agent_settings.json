@@ -33,7 +33,7 @@
       },
       "reviewer": {
         "model": "anthropic/claude-sonnet-5-6",
-        "thinking": "low"
+        "thinking": "medium"
       },
       "oracle": {
         "model": "anthropic/claude-opus-5-5",

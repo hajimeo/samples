@@ -1,30 +1,30 @@
 {
-  "numStartups": 434,
+  "numStartups": 441,
   "installMethod": "native",
   "autoUpdates": false,
   "hasSeenTasksHint": true,
   "tipsHistory": {
     "new-user-warmup": 7,
-    "plan-mode-for-complex-tasks": 434,
+    "plan-mode-for-complex-tasks": 439,
     "memory-command": 431,
     "theme-command": 425,
     "status-line": 308,
     "prompt-queue": 9,
-    "enter-to-steer-in-relatime": 416,
+    "enter-to-steer-in-relatime": 436,
     "todo-list": 251,
     "ide-upsell-external-terminal": 8,
     "drag-and-drop-images": 433,
     "paste-images-mac": 434,
-    "double-esc-code-restore": 427,
-    "continue": 427,
-    "shift-tab": 428,
-    "image-paste": 417,
+    "double-esc-code-restore": 437,
+    "continue": 437,
+    "shift-tab": 439,
+    "image-paste": 437,
     "custom-agents": 137,
     "permissions": 433,
     "rename-conversation": 433,
-    "subagent-fanout-nudge": 424,
-    "loop-command-nudge": 424,
-    "color-when-multi-clauding": 428,
+    "subagent-fanout-nudge": 441,
+    "loop-command-nudge": 441,
+    "color-when-multi-clauding": 440,
     "install-github-app": 45,
     "install-slack-app": 45,
     "c4e-desktop": 45,
@@ -40,15 +40,15 @@
     "workflow-size-prompting-ambient": 431,
     "plugin-disuse-review": 427,
     "custom-commands": 149,
-    "focus-view": 420,
-    "desktop-third-party": 424,
+    "focus-view": 435,
+    "desktop-third-party": 439,
     "frontend-design-plugin": 302,
     "effort-step-keys": 418,
     "prompt-audit:Sonnet 5.5": 419,
     "prompt-audit:Haiku 5.5": 421,
-    "prompt-audit:Sonnet 5.6": 424
+    "prompt-audit:Sonnet 5.6": 435
   },
-  "promptQueueUseCount": 156,
+  "promptQueueUseCount": 158,
   "showExpandedTodos": true,
   "cachedFeatureFlags": {
     "bot_protected_tengu_compressed_zephyr": true,
@@ -6135,7 +6135,7 @@
       "hasTrustDialogAccepted": true,
       "hasClaudeMdExternalIncludesApproved": false,
       "hasClaudeMdExternalIncludesWarningShown": false,
-      "lastGracefulShutdown": false,
+      "lastGracefulShutdown": true,
       "lastVersionBase": "2.1.358",
       "exampleFiles": [
         "FeatureFlags.java",
@@ -6145,39 +6145,48 @@
         "HostedRepoEvaluationServiceImplTest.java"
       ],
       "exampleFilesGeneratedAt": 1798495877049,
-      "lastCost": 0.5589523000000001,
-      "lastAPIDuration": 63004,
-      "lastAPIDurationWithoutRetries": 62853,
-      "lastToolDuration": 6138,
-      "lastDuration": 116115028,
+      "lastCost": 1.4512656000000004,
+      "lastAPIDuration": 119264,
+      "lastAPIDurationWithoutRetries": 119180,
+      "lastToolDuration": 7196,
+      "lastDuration": 1238921,
       "lastLinesAdded": 0,
       "lastLinesRemoved": 0,
-      "lastTotalInputTokens": 14398,
-      "lastTotalOutputTokens": 4260,
-      "lastTotalCacheCreationInputTokens": 145221,
-      "lastTotalCacheReadInputTokens": 1311177,
+      "lastTotalInputTokens": 17121,
+      "lastTotalOutputTokens": 10937,
+      "lastTotalCacheCreationInputTokens": 416057,
+      "lastTotalCacheReadInputTokens": 2169462,
       "lastTotalWebSearchRequests": 0,
       "lastModelUsage": {
         "claude-haiku-5-5": {
-          "inputTokens": 2011,
-          "outputTokens": 294,
-          "thinkingTokens": 264,
+          "inputTokens": 3281,
+          "outputTokens": 387,
+          "thinkingTokens": 352,
           "cacheReadInputTokens": 0,
           "cacheCreationInputTokens": 0,
           "webSearchRequests": 0,
-          "costUSD": 0.00034810000000000006
+          "costUSD": 0.0005216
         },
-        "claude-sonnet-5-5": {
-          "inputTokens": 12387,
-          "outputTokens": 3966,
-          "thinkingTokens": 1049,
-          "cacheReadInputTokens": 1311177,
-          "cacheCreationInputTokens": 145221,
+        "claude-sonnet-5-6": {
+          "inputTokens": 11058,
+          "outputTokens": 10407,
+          "thinkingTokens": 1587,
+          "cacheReadInputTokens": 1564709,
+          "cacheCreationInputTokens": 301128,
           "webSearchRequests": 0,
-          "costUSD": 0.5586042
+          "costUSD": 1.0354769
+        },
+        "claude-sonnet-5[1m]": {
+          "inputTokens": 2782,
+          "outputTokens": 143,
+          "thinkingTokens": 0,
+          "cacheReadInputTokens": 604753,
+          "cacheCreationInputTokens": 114929,
+          "webSearchRequests": 0,
+          "costUSD": 0.41526709999999994
         }
       },
-      "lastSessionId": "e56bdc30-b421-439c-9f66-36c95605673c",
+      "lastSessionId": "cb6bcb96-1979-4da5-81e2-aa909a9a06eb",
       "lastSessionMetrics": {
         "frame_duration_ms_count": 379,
         "frame_duration_ms_min": 0.0742919999975129,
@@ -6201,13 +6210,13 @@
         "pre_tool_hook_duration_ms_p95": 26.65,
         "pre_tool_hook_duration_ms_p99": 27.73
       },
-      "lastStartTime": 1797985357702,
+      "lastStartTime": 1798613908362,
       "hasUnseenTeamArtifacts": false,
-      "lastFpsAverage": 0,
-      "lastFpsLow1Pct": 281.09,
       "disabledMcpServers": [
         "atlassian"
-      ]
+      ],
+      "lastFpsAverage": 0.01,
+      "lastFpsLow1Pct": 330.8
     },
     "/Volumes/Samsung_T5/hajime/cases/122439-b": {
       "allowedTools": [],
@@ -7145,7 +7154,7 @@
       "hasClaudeMdExternalIncludesApproved": false,
       "hasClaudeMdExternalIncludesWarningShown": false,
       "lastGracefulShutdown": true,
-      "lastVersionBase": "2.1.352",
+      "lastVersionBase": "2.1.358",
       "exampleFiles": [
         "setup_nexus3_repos.sh",
         "bash_aliases.sh",
@@ -7153,75 +7162,75 @@
         "filelistv2_Darwin_arm64",
         "variables.go"
       ],
-      "exampleFilesGeneratedAt": 1797303012697,
-      "lastCost": 0.6171273999999999,
-      "lastAPIDuration": 94121,
-      "lastAPIDurationWithoutRetries": 94061,
-      "lastToolDuration": 289,
-      "lastDuration": 437009,
-      "lastStartTime": 1797638948578,
-      "lastLinesAdded": 96,
-      "lastLinesRemoved": 38,
-      "lastTotalInputTokens": 13231,
-      "lastTotalOutputTokens": 11126,
-      "lastTotalCacheCreationInputTokens": 175212,
-      "lastTotalCacheReadInputTokens": 474345,
+      "exampleFilesGeneratedAt": 1798524735506,
+      "lastCost": 0.8015782999999999,
+      "lastAPIDuration": 86614,
+      "lastAPIDurationWithoutRetries": 86502,
+      "lastToolDuration": 2714,
+      "lastDuration": 93315316,
+      "lastStartTime": 1798524733829,
+      "lastLinesAdded": 0,
+      "lastLinesRemoved": 0,
+      "lastTotalInputTokens": 14574,
+      "lastTotalOutputTokens": 9734,
+      "lastTotalCacheCreationInputTokens": 195717,
+      "lastTotalCacheReadInputTokens": 1441056,
       "lastTotalWebSearchRequests": 0,
       "lastModelUsage": {
         "claude-haiku-5-5": {
-          "inputTokens": 1999,
-          "outputTokens": 238,
-          "thinkingTokens": 215,
+          "inputTokens": 2170,
+          "outputTokens": 326,
+          "thinkingTokens": 301,
           "cacheReadInputTokens": 0,
           "cacheCreationInputTokens": 0,
           "webSearchRequests": 0,
-          "costUSD": 0.0003189
+          "costUSD": 0.00038
         },
-        "claude-sonnet-5-5": {
-          "inputTokens": 11018,
-          "outputTokens": 10877,
-          "thinkingTokens": 4811,
-          "cacheReadInputTokens": 474345,
-          "cacheCreationInputTokens": 127846,
+        "claude-sonnet-5-6": {
+          "inputTokens": 10050,
+          "outputTokens": 9287,
+          "thinkingTokens": 3557,
+          "cacheReadInputTokens": 951934,
+          "cacheCreationInputTokens": 144339,
           "webSearchRequests": 0,
-          "costUSD": 0.4978555
+          "costUSD": 0.5690109
         },
         "claude-sonnet-5[1m]": {
-          "inputTokens": 214,
-          "outputTokens": 11,
+          "inputTokens": 2354,
+          "outputTokens": 121,
           "thinkingTokens": 0,
-          "cacheReadInputTokens": 0,
-          "cacheCreationInputTokens": 47366,
+          "cacheReadInputTokens": 489122,
+          "cacheCreationInputTokens": 51378,
           "webSearchRequests": 0,
-          "costUSD": 0.11895299999999999
+          "costUSD": 0.23218740000000002
         }
       },
-      "lastSessionId": "cabc2df6-33cd-4469-ade9-62aa38b3da7e",
+      "lastSessionId": "c7560fa7-7968-4b7e-8780-56539d2193d9",
       "lastSessionMetrics": {
-        "frame_duration_ms_count": 1110,
-        "frame_duration_ms_min": 0.03141699999105185,
-        "frame_duration_ms_max": 4.968957999997656,
-        "frame_duration_ms_avg": 0.7196599297297237,
-        "frame_duration_ms_p50": 0.5395625000019209,
-        "frame_duration_ms_p95": 1.5653410999962931,
-        "frame_duration_ms_p99": 3.2486424999959094,
-        "hook_duration_ms_count": 9,
-        "hook_duration_ms_min": 16,
-        "hook_duration_ms_max": 160,
-        "hook_duration_ms_avg": 37,
-        "hook_duration_ms_p50": 23,
-        "hook_duration_ms_p95": 107.99999999999996,
-        "hook_duration_ms_p99": 149.6,
-        "pre_tool_hook_duration_ms_count": 2,
-        "pre_tool_hook_duration_ms_min": 26,
-        "pre_tool_hook_duration_ms_max": 31,
-        "pre_tool_hook_duration_ms_avg": 28.5,
-        "pre_tool_hook_duration_ms_p50": 28.5,
-        "pre_tool_hook_duration_ms_p95": 30.75,
-        "pre_tool_hook_duration_ms_p99": 30.95
+        "frame_duration_ms_count": 1296,
+        "frame_duration_ms_min": 0.05879200005438179,
+        "frame_duration_ms_max": 331.20783400000073,
+        "frame_duration_ms_avg": 1.011783742161107,
+        "frame_duration_ms_p50": 0.40787549983360805,
+        "frame_duration_ms_p95": 1.2161624999935146,
+        "frame_duration_ms_p99": 2.5855196600058092,
+        "hook_duration_ms_count": 29,
+        "hook_duration_ms_min": 15,
+        "hook_duration_ms_max": 119,
+        "hook_duration_ms_avg": 26,
+        "hook_duration_ms_p50": 22,
+        "hook_duration_ms_p95": 35.599999999999994,
+        "hook_duration_ms_p99": 95.7599999999999,
+        "pre_tool_hook_duration_ms_count": 12,
+        "pre_tool_hook_duration_ms_min": 16,
+        "pre_tool_hook_duration_ms_max": 38,
+        "pre_tool_hook_duration_ms_avg": 29.166666666666668,
+        "pre_tool_hook_duration_ms_p50": 29.5,
+        "pre_tool_hook_duration_ms_p95": 36.9,
+        "pre_tool_hook_duration_ms_p99": 37.78
       },
-      "lastFpsAverage": 2.55,
-      "lastFpsLow1Pct": 321.96
+      "lastFpsAverage": 0.01,
+      "lastFpsLow1Pct": 286.84
     },
     "/Users/hosako/IdeaProjects": {
       "allowedTools": [],
@@ -7298,15 +7307,15 @@
         "DeadBlobsFinderV3.groovy",
         "GroovyExample.iml"
       ],
-      "lastGracefulShutdown": true,
-      "lastVersionBase": "2.1.350",
-      "exampleFilesGeneratedAt": 1797295162423,
+      "lastGracefulShutdown": false,
+      "lastVersionBase": "2.1.358",
+      "exampleFilesGeneratedAt": 1798668409730,
       "lastCost": 0,
       "lastAPIDuration": 0,
       "lastAPIDurationWithoutRetries": 0,
       "lastToolDuration": 0,
-      "lastDuration": 697955,
-      "lastStartTime": 1797459298365,
+      "lastDuration": 5405,
+      "lastStartTime": 1798668409102,
       "lastLinesAdded": 0,
       "lastLinesRemoved": 0,
       "lastTotalInputTokens": 0,
@@ -7315,7 +7324,7 @@
       "lastTotalCacheReadInputTokens": 0,
       "lastTotalWebSearchRequests": 0,
       "lastModelUsage": {},
-      "lastSessionId": "01947432-846d-48c1-b24f-4627252b1277",
+      "lastSessionId": "8d5f09fa-d025-43d1-b112-d8f5fd1171fe",
       "lastSessionMetrics": {
         "frame_duration_ms_count": 21,
         "frame_duration_ms_min": 0.0896660000000793,
@@ -7332,8 +7341,8 @@
         "hook_duration_ms_p95": 184,
         "hook_duration_ms_p99": 184
       },
-      "lastFpsAverage": 0.04,
-      "lastFpsLow1Pct": 833.94
+      "lastFpsAverage": 2.42,
+      "lastFpsLow1Pct": 530.55
     },
     "/Users/hosako/IdeaProjects/iq-cli": {
       "allowedTools": [],
@@ -11860,6 +11869,188 @@
         "pre_tool_hook_duration_ms_p95": 77,
         "pre_tool_hook_duration_ms_p99": 82.6
       }
+    },
+    "/Users/hosako/.radar/agent": {
+      "allowedTools": [],
+      "mcpContextUris": [],
+      "mcpServers": {},
+      "enabledMcpjsonServers": [],
+      "disabledMcpjsonServers": [],
+      "hasTrustDialogAccepted": true,
+      "hasClaudeMdExternalIncludesApproved": false,
+      "hasClaudeMdExternalIncludesWarningShown": false,
+      "lastGracefulShutdown": true,
+      "lastVersionBase": "2.1.358",
+      "lastCost": 1.5148224000000001,
+      "lastAPIDuration": 132735,
+      "lastAPIDurationWithoutRetries": 132729,
+      "lastToolDuration": 428,
+      "lastDuration": 1147939,
+      "lastStartTime": 1798531135014,
+      "lastLinesAdded": 0,
+      "lastLinesRemoved": 0,
+      "lastTotalInputTokens": 13248,
+      "lastTotalOutputTokens": 17380,
+      "lastTotalCacheCreationInputTokens": 459806,
+      "lastTotalCacheReadInputTokens": 1284086,
+      "lastTotalWebSearchRequests": 0,
+      "lastFpsAverage": 0.26,
+      "lastFpsLow1Pct": 180.64,
+      "lastModelUsage": {
+        "claude-sonnet-5-6": {
+          "inputTokens": 11322,
+          "outputTokens": 17281,
+          "thinkingTokens": 8635,
+          "cacheReadInputTokens": 918058,
+          "cacheCreationInputTokens": 354489,
+          "webSearchRequests": 0,
+          "costUSD": 1.1734823
+        },
+        "claude-sonnet-5[1m]": {
+          "inputTokens": 1926,
+          "outputTokens": 99,
+          "thinkingTokens": 0,
+          "cacheReadInputTokens": 366028,
+          "cacheCreationInputTokens": 105317,
+          "webSearchRequests": 0,
+          "costUSD": 0.34134010000000004
+        }
+      },
+      "lastSessionId": "fe8961d2-f2b8-4fc0-86c7-1b7c7e747ef3"
+    },
+    "/Users/hosako/Desktop/docker-desktop-k8s": {
+      "allowedTools": [],
+      "mcpContextUris": [],
+      "mcpServers": {},
+      "enabledMcpjsonServers": [],
+      "disabledMcpjsonServers": [],
+      "hasTrustDialogAccepted": true,
+      "hasClaudeMdExternalIncludesApproved": false,
+      "hasClaudeMdExternalIncludesWarningShown": false,
+      "lastGracefulShutdown": true,
+      "lastVersionBase": "2.1.358",
+      "lastCost": 0.5277704999999999,
+      "lastAPIDuration": 50308,
+      "lastAPIDurationWithoutRetries": 50293,
+      "lastToolDuration": 1962,
+      "lastDuration": 355364,
+      "lastStartTime": 1798588823180,
+      "lastLinesAdded": 0,
+      "lastLinesRemoved": 0,
+      "lastTotalInputTokens": 13114,
+      "lastTotalOutputTokens": 3108,
+      "lastTotalCacheCreationInputTokens": 159245,
+      "lastTotalCacheReadInputTokens": 654800,
+      "lastTotalWebSearchRequests": 0,
+      "lastFpsAverage": 0.87,
+      "lastFpsLow1Pct": 484.45,
+      "lastModelUsage": {
+        "claude-haiku-5-5": {
+          "inputTokens": 2087,
+          "outputTokens": 381,
+          "thinkingTokens": 351,
+          "cacheReadInputTokens": 0,
+          "cacheCreationInputTokens": 0,
+          "webSearchRequests": 0,
+          "costUSD": 0.0003992
+        },
+        "claude-sonnet-5-6": {
+          "inputTokens": 10171,
+          "outputTokens": 2683,
+          "thinkingTokens": 674,
+          "cacheReadInputTokens": 510252,
+          "cacheCreationInputTokens": 110527,
+          "webSearchRequests": 0,
+          "costUSD": 0.3745147
+        },
+        "claude-sonnet-5[1m]": {
+          "inputTokens": 856,
+          "outputTokens": 44,
+          "thinkingTokens": 0,
+          "cacheReadInputTokens": 144548,
+          "cacheCreationInputTokens": 48718,
+          "webSearchRequests": 0,
+          "costUSD": 0.15285659999999998
+        }
+      },
+      "lastSessionId": "73ddb5eb-8497-4c9a-8eaa-96ecc4d87b45"
+    },
+    "/Volumes/Samsung_T5/hajime/cases/133292": {
+      "allowedTools": [],
+      "mcpContextUris": [],
+      "mcpServers": {},
+      "enabledMcpjsonServers": [],
+      "disabledMcpjsonServers": [],
+      "hasTrustDialogAccepted": false,
+      "hasClaudeMdExternalIncludesApproved": false,
+      "hasClaudeMdExternalIncludesWarningShown": false,
+      "lastGracefulShutdown": true,
+      "lastVersionBase": "2.1.358",
+      "lastCost": 0,
+      "lastAPIDuration": 0,
+      "lastAPIDurationWithoutRetries": 0,
+      "lastToolDuration": 0,
+      "lastDuration": 19375,
+      "lastStartTime": 1798677408772,
+      "lastLinesAdded": 0,
+      "lastLinesRemoved": 0,
+      "lastTotalInputTokens": 0,
+      "lastTotalOutputTokens": 0,
+      "lastTotalCacheCreationInputTokens": 0,
+      "lastTotalCacheReadInputTokens": 0,
+      "lastTotalWebSearchRequests": 0,
+      "lastFpsAverage": 2.61,
+      "lastFpsLow1Pct": 848.24,
+      "lastModelUsage": {},
+      "lastSessionId": "8c47da23-6801-4bf1-94a8-5f6ece6fef97"
+    },
+    "/Volumes/Samsung_T5/hajime/cases/133656": {
+      "allowedTools": [],
+      "mcpContextUris": [],
+      "mcpServers": {},
+      "enabledMcpjsonServers": [],
+      "disabledMcpjsonServers": [],
+      "hasTrustDialogAccepted": false,
+      "hasClaudeMdExternalIncludesApproved": false,
+      "hasClaudeMdExternalIncludesWarningShown": false,
+      "lastGracefulShutdown": true,
+      "lastVersionBase": "2.1.358",
+      "lastCost": 0.48415910000000006,
+      "lastAPIDuration": 31094,
+      "lastAPIDurationWithoutRetries": 31086,
+      "lastToolDuration": 398,
+      "lastDuration": 1315250,
+      "lastStartTime": 1798687904452,
+      "lastLinesAdded": 0,
+      "lastLinesRemoved": 0,
+      "lastTotalInputTokens": 12356,
+      "lastTotalOutputTokens": 2162,
+      "lastTotalCacheCreationInputTokens": 165042,
+      "lastTotalCacheReadInputTokens": 314142,
+      "lastTotalWebSearchRequests": 0,
+      "lastFpsAverage": 0.14,
+      "lastFpsLow1Pct": 241.99,
+      "lastModelUsage": {
+        "claude-haiku-5-5": {
+          "inputTokens": 2054,
+          "outputTokens": 241,
+          "thinkingTokens": 216,
+          "cacheReadInputTokens": 0,
+          "cacheCreationInputTokens": 0,
+          "webSearchRequests": 0,
+          "costUSD": 0.0003259
+        },
+        "claude-sonnet-5-6": {
+          "inputTokens": 10302,
+          "outputTokens": 1921,
+          "thinkingTokens": 419,
+          "cacheReadInputTokens": 314142,
+          "cacheCreationInputTokens": 165042,
+          "webSearchRequests": 0,
+          "costUSD": 0.4838332000000001
+        }
+      },
+      "lastSessionId": "7aab9ad6-ed6e-47e4-be9d-016b95540b68"
     }
   },
   "deepLinkTerminal": "iTerm",
@@ -11935,12 +12126,12 @@
       "lastUsedAt": 1781568196039
     },
     "superpowers:systematic-debugging": {
-      "usageCount": 11,
-      "lastUsedAt": 1798495901903
+      "usageCount": 16,
+      "lastUsedAt": 1798672591299
     },
     "superpowers:brainstorming": {
-      "usageCount": 4,
-      "lastUsedAt": 1797374912071
+      "usageCount": 6,
+      "lastUsedAt": 1798668999761
     },
     "writing-skills": {
       "usageCount": 1,
@@ -11959,8 +12150,8 @@
       "lastUsedAt": 1788508388005
     },
     "jira-draft": {
-      "usageCount": 8,
-      "lastUsedAt": 1797377578280
+      "usageCount": 9,
+      "lastUsedAt": 1798614034805
     },
     "nxrm-support-zip-analyze-report": {
       "usageCount": 21,
@@ -11995,42 +12186,54 @@
       "lastUsedAt": 1796779064513
     },
     "superpowers:writing-plans": {
-      "usageCount": 1,
-      "lastUsedAt": 1797375399306
+      "usageCount": 2,
+      "lastUsedAt": 1798671579480
     },
     "superpowers:executing-plans": {
+      "usageCount": 2,
+      "lastUsedAt": 1798672357703
+    },
+    "superpowers:test-driven-development": {
       "usageCount": 1,
-      "lastUsedAt": 1797375819247
+      "lastUsedAt": 1798672361503
+    },
+    "superpowers:finishing-a-development-branch": {
+      "usageCount": 1,
+      "lastUsedAt": 1798673845271
+    },
+    "claude-api": {
+      "usageCount": 1,
+      "lastUsedAt": 1798675028066
     }
   },
   "cachedExperimentFeatures": [
     "tengu_robust_treehouse"
   ],
-  "closedIssuesLastChecked": 1798495875773,
+  "closedIssuesLastChecked": 1798677408992,
   "tipLifetimeShownCounts": {
-    "enter-to-steer-in-relatime": 19,
+    "enter-to-steer-in-relatime": 20,
     "rename-conversation": 26,
     "install-github-app": 1,
     "install-slack-app": 1,
     "c4e-desktop": 1,
     "goal-command-nudge": 1,
     "feedback-command": 1,
-    "color-when-multi-clauding": 29,
+    "color-when-multi-clauding": 30,
     "todo-list": 11,
-    "image-paste": 19,
-    "continue": 32,
-    "shift-tab": 32,
-    "subagent-fanout-nudge": 69,
+    "image-paste": 20,
+    "continue": 33,
+    "shift-tab": 33,
+    "subagent-fanout-nudge": 71,
     "memory-command": 25,
     "git-worktrees": 34,
-    "loop-command-nudge": 65,
+    "loop-command-nudge": 67,
     "permissions": 34,
     "status-line": 11,
-    "plan-mode-for-complex-tasks": 48,
+    "plan-mode-for-complex-tasks": 49,
     "drag-and-drop-images": 33,
     "custom-agents": 6,
     "paste-images-mac": 33,
-    "double-esc-code-restore": 32,
+    "double-esc-code-restore": 33,
     "agents-view-multiclauding": 5,
     "colorterm-truecolor": 10,
     "auto-copy-config-hint": 35,
@@ -12041,29 +12244,29 @@
     "workflow-size-prompting-ambient": 26,
     "plugin-disuse-review": 9,
     "custom-commands": 3,
-    "focus-view": 13,
-    "desktop-third-party": 13,
+    "focus-view": 14,
+    "desktop-third-party": 14,
     "frontend-design-plugin": 1,
     "effort-step-keys": 6,
     "prompt-audit:Sonnet 5.5": 1,
     "prompt-audit:Haiku 5.5": 1,
-    "prompt-audit:Sonnet 5.6": 1
+    "prompt-audit:Sonnet 5.6": 2
   },
   "pluginUsage": {
     "atlassian@claude-plugins-official": {
-      "usageCount": 244,
-      "lastUsedAt": 1798495897491,
-      "lastUsedNumStartups": 434
+      "usageCount": 252,
+      "lastUsedAt": 1798614486777,
+      "lastUsedNumStartups": 437
     },
     "superpowers@claude-plugins-official": {
-      "usageCount": 447,
-      "lastUsedAt": 1798495901903,
-      "lastUsedNumStartups": 434
+      "usageCount": 471,
+      "lastUsedAt": 1798687904864,
+      "lastUsedNumStartups": 441
     },
     "gopls-lsp@claude-plugins-official": {
-      "usageCount": 15,
-      "lastUsedAt": 1797303805469,
-      "lastUsedNumStartups": 407
+      "usageCount": 21,
+      "lastUsedAt": 1798672565640,
+      "lastUsedNumStartups": 439
     },
     "agents-md@builtin": {
       "usageCount": 0,
@@ -12191,7 +12394,7 @@
     },
     "focus": {
       "tipId": "focus-view",
-      "numStartups": 420
+      "numStartups": 435
     },
     "statusline": {
       "tipId": "status-line",
@@ -12203,7 +12406,7 @@
     },
     "doctor": {
       "tipId": "prompt-audit:Sonnet 5.6",
-      "numStartups": 424
+      "numStartups": 435
     }
   },
   "mcpNeedsAuthNoticed": [
@@ -12217,7 +12420,7 @@
   "lowerAutoWindowToldTo": [
     "f9d7225f5871c0787dd4f70586995523ddcf3ea4156bc62c0822003d14257728"
   ],
-  "autoModeBuiltInCheckEndWarnedAt": 1798495895775,
+  "autoModeBuiltInCheckEndWarnedAt": 1798588866590,
   "cachedFeatureFlagsWithoutPlanAt": 1798099180684,
   "versionBeforeUpdate": "2.1.357",
   "notificationsSeenUntil": {
