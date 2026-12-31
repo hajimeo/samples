@@ -49,7 +49,7 @@ namespaces:
 statefulset:
   name: nxrm-statefulset
   serviceName: nxrm-statefulset-service
-    replicaCount: 1
+  replicaCount: 1
   #hostAliases:
   # - ip: "${HOST_IP}"
   #   hostnames:

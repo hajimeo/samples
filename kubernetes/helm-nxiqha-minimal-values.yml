@@ -1,0 +1,47 @@
+# Values YAML for Docker Desktop Kubernetes cluster
+# Based on: https://github.com/sonatype/nexus-iq-server-ha/blob/main/chart/values.yaml
+# Requirements:
+#  - Environment variables
+#     export NFS_SERVER="host.docker.internal" SHARE_DIR="$HOME/share/sonatype/nfs"
+#     export NAME_SPACE="nexusiq" RELEASE_NAME="nxiqha"
+#     export DB_SERVER="host.docker.internal" DB_USER="${RELEASE_NAME}" DB_PWD="${RELEASE_NAME}" DB_NAME="${RELEASE_NAME}"
+#  - NFSd which allows accessing ${SHARE_DIR} from the Kubernetes cluster nodes
+#    Also, may need to run `mkdir -p -m777 ${SHARE_DIR%/}/${RELEASE_NAME}`
+#  - PostgreSQL with ${DB_USER} and ${DB_NAME} created and accessible from the Kubernetes cluster nodes
+#  - NFS Provisioner and Ingress Controller installed in the Kubernetes cluster
+#  - Because namespaces.nexusNs.enableed=false, manually create the namespace ${NAME_SPACE} first
+#  - PV and PVC created by k8s-nfs-pv-pvc-tmpl.yaml
+#  - hostname in ingress.host resolves to 127.0.0.1
+# How to generate the values YAML:
+#   eval "echo \"$(cat ~/IdeaProjects/samples/kubernetes/helm-nxiqha-minimal-values.yml | grep -v '^\s*#')\"" > ${RELEASE_NAME}-values.yaml
+iq_server:
+  imageRegistry:
+  image: 'support.staging.repo.saas.sonatype.dev/docker-proxy/sonatype/nexus-iq-server'
+  imagePullSecret: 'saas-docker-cred'  # Create this secret first
+  resources:
+    requests:
+      cpu: 1
+      memory: 3Gi
+    limits:
+      cpu: 1
+      memory: 3Gi
+  javaOpts: '-Xms2g -Xmx2g -XX:MaxDirectMemorySize=1g'
+  database:
+    hostname: '${DB_SERVER}'
+    port: ${DB_PORT:-5432}
+    name: '${DB_NAME}'
+    username: '${DB_USER}'
+    password: '${DB_PWD}'
+  persistence:
+    size: '1Gi'
+    nfs:
+      server: '${NFS_SERVER}'
+      path: '${SHARE_DIR%/}/${RELEASE_NAME}'
+  replicas: 1
+  initialAdminPassword: '${ADMIN_PWD:-admin123}'
+  pvOwnershipOverride: 'chown -c 1000:1000 /sonatype-work/clm-cluster;chown -c 1000:1000 /sonatype-work/clm-cluster/log/*stderr.log;find /sonatype-work/clm-cluster -mindepth 1 -maxdepth 5 -name trash -prune -o -type d ! -user 1000 | xargs -P3 -I{} -t chown -c 1000:1000 {}; id'
+ingress:
+  enabled: true
+  hostApplication: '${RELEASE_NAME}.standalone.localdomain'  # Use a hostname resolves to 127.0.0.1
+ingress-nginx:
+  enabled: false  # as already created when Nexus was installed

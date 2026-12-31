@@ -35,7 +35,7 @@ statefulset:
         memory: '3Gi'
     env:
       nexusDBName: '${DB_NAME}'
-      install4jAddVmParams: '-Xms2g -Xmx2g -Dnexus.datastore.nexus.maximumPoolSize=10'
+      install4jAddVmParams: '-Xms2g -Xmx2g -XX:MaxDirectMemorySize=1g -Dnexus.datastore.nexus.maximumPoolSize=10'
     additionalEnv:
       - name: NEXUS_LICENSE_FILE
         value: '/var/nexus-repo-license/nexus-repo-license.lic'
@@ -59,9 +59,6 @@ secret:
     passwordAlias: nxrm-db-password-alias
     host: '${DB_SERVER}'
     hostAlias: nxrm-db-host-alias
-  nexusAdmin:
-    name: 'nexusAdminPassword'
-    alias: 'admin-nxrm-password-alias'
   nexusAdminSecret:
     enabled: true
     adminPassword: '${ADMIN_PWD:-admin123}'
@@ -79,5 +76,5 @@ service:
 ingress:
   enabled: true
   defaultRule: true
-  host: nxrm3ha.standalone.localdomain  # Use a hostname resolves to 127.0.0.1
+  host: '${RELEASE_NAME}.standalone.localdomain'  # Use a hostname resolves to 127.0.0.1
   ingressClassName: nginx
